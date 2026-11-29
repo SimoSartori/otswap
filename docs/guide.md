@@ -404,7 +404,7 @@ After a change to `valid`, {cpp:func}`otswap::recomputeMeans`
 ({py:func}`otswap.recompute_means`) recomputes in place the fields that follow
 from it, as the reconstruction computes them. In Python the arrays of a
 `Result` are read-only: to change `valid`, change a copy and build a new
-result with {py:meth}`otswap.Result.from_arrays`, which computes the means in
+result with {py:meth}`otswap.Result.from_arrays` (with its `geometry=`), which computes the means in
 the same way but records no mps, profile or selection counts.
 
 Every output keeps one row per input object, in input order: a tracer left

@@ -82,7 +82,7 @@ catalogue, when one corrected position falls outside the distance table.
 | `Result::config` | `Result.config` | a copy; `seed` is the one used |
 | `Result::distances` | `Result.distances` | a copy; None in a box |
 | — | `Result.angle_unit` | the unit of `tracers_sky` and `lagrangian_sky`; `"rad"` for a result made by another module |
-| — | `Result.from_arrays` | a result from arrays read back from a file |
+| — | `Result.from_arrays` | a result from arrays read back from a file; `geometry=` (`"box"`, `"lightcone_sky"`, `"lightcone_cartesian"`) is required |
 | `Result::mps`, NaN in a lightcone | `Result.mps`, None in a lightcone | |
 | `Result::box`, empty in a lightcone | `Result.box`, None in a lightcone | a copy in Python |
 | `Result::periodic` | `Result.periodic` | False in a lightcone |

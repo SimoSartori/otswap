@@ -267,7 +267,7 @@ def compute():
         # A result rebuilt from its arrays has the reconstruction's means.
         rebuilt = otswap.Result.from_arrays(r2.displacement, r2.valid, r2.tracers,
                                             tracers_sky=tracers_sky, angle_unit="deg",
-                                            distances=lc_table)
+                                            distances=lc_table, geometry="lightcone_sky")
         assert digest(rebuilt.mean_displacement) == out["reject_mask_crossings.2.mean_displacement"] \
             and digest(rebuilt.lagrangian_sky) == digest(r2.lagrangian_sky), \
             "from_arrays must give the reconstruction's means"

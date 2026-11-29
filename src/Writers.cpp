@@ -91,6 +91,7 @@ namespace {
   bool has_distance_cut (const otswap::Result& r)
   {
     if (r.geometry == otswap::Geometry::Box) return false;
+    if (r.geometry == otswap::Geometry::LightconeCartesian) return true;
     return !r.mpsProfile.distance.empty() ||
            std::any_of(r.outsideDistanceCut.begin(), r.outsideDistanceCut.end(),
                        [] (const std::uint8_t f) { return f != 0; });

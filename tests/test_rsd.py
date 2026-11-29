@@ -216,7 +216,7 @@ def test_real_space_lightcone(table, lightcone):
     rad[:, :2] = np.deg2rad(rad[:, :2])
     rad_result = otswap.Result.from_arrays(result.displacement, result.valid,
                                            result.tracers, tracers_sky=rad, angle_unit="rad",
-                                           distances=table)
+                                           distances=table, geometry="lightcone_sky")
     cr = otswap.real_space_lightcone(rad_result, distances=table, bias=BIAS, sigma=10.0, correction=QUIET)
     assert cr.angle_unit == "rad"
     assert np.array_equal(cr.sky[:, 2], c.sky[:, 2], equal_nan=True)
@@ -322,7 +322,7 @@ def test_real_space_lightcone_errors(table, lightcone, box):
     at_edge[:, 2] = 0.6
     edge = otswap.Result.from_arrays(result.displacement, result.valid,
                                      otswap.to_cartesian(at_edge, short, angle_unit="deg"),
-                                     tracers_sky=at_edge, angle_unit="deg", distances=short)
+                                     tracers_sky=at_edge, angle_unit="deg", distances=short, geometry="lightcone_sky")
     with pytest.raises(otswap.Error, match="wider redshift range"):
         otswap.real_space_lightcone(edge, **dict(base, distances=short, sigma=0.0))
 

@@ -552,10 +552,10 @@ def test_from_arrays_outside_distance_cut(table, lightcone):
     r = lightcone_result(table, lightcone, tracers=tracers, randoms=randoms, n_bins=2, distance_cut=cut)
     rebuilt = otswap.Result.from_arrays(r.displacement, r.valid, r.tracers, tracers_sky=r.tracers_sky,
                                         angle_unit="deg", distances=table,
-                                        outside_distance_cut=r.outside_distance_cut)
+                                        outside_distance_cut=r.outside_distance_cut, geometry="lightcone_sky")
     assert np.array_equal(rebuilt.outside_distance_cut, r.outside_distance_cut) and r.outside_distance_cut.any()
     assert same_bytes(rebuilt.mean_displacement, r.mean_displacement)
-    plain = otswap.Result.from_arrays(r.displacement, r.valid, r.tracers)
+    plain = otswap.Result.from_arrays(r.displacement, r.valid, r.tracers, geometry="box")
     assert not plain.outside_distance_cut.any()
 
 
@@ -1120,12 +1120,12 @@ def test_reconstruct_box_periodic(tmp_path, table, capsys):
     assert b"PERIODIC" not in (tmp_path / "plain.dat").read_bytes()
 
     rebuilt = otswap.Result.from_arrays(r.displacement, r.valid, r.tracers, periodic=True, box=cube,
-                                        config=config)
+                                        config=config, geometry="box")
     assert rebuilt.periodic and same_values(rebuilt.lagrangian, r.lagrangian)
     assert same_values(rebuilt.mean_displacement, r.mean_displacement)
     with pytest.raises(otswap.Error, match="needs the limits"):
-        otswap.Result.from_arrays(r.displacement, r.valid, r.tracers, periodic=True)
-    plain = otswap.Result.from_arrays(r.displacement, r.valid, r.tracers, box=cube)
+        otswap.Result.from_arrays(r.displacement, r.valid, r.tracers, periodic=True, geometry="box")
+    plain = otswap.Result.from_arrays(r.displacement, r.valid, r.tracers, box=cube, geometry="box")
     assert not plain.periodic and plain.box == otswap.BoxLimits(*cube)
     assert plain.selection.box_limits == plain.box
 
@@ -2114,7 +2114,7 @@ def test_reconstructions_release_the_gil(table, lightcone, sieve_mask):
     field = otswap.reconstruct_box(tracers, mps=10.0, config=otswap.Config(n_realizations=4, seed=1))
     big = otswap.Result.from_arrays(field.displacement, field.valid, field.tracers,
                                     tracers_sky=otswap.to_sky(field.tracers, table, angle_unit="deg"),
-                                    angle_unit="deg", distances=table)
+                                    angle_unit="deg", distances=table, geometry="lightcone_sky")
     mask = otswap.Mask(sieve_mask)
     crossings = lambda: otswap.reject_mask_crossings(big, mask, max_unobserved_pixels_crossed=1000)
     for call in (box, cone, crossings):
@@ -2696,7 +2696,7 @@ def test_result_from_arrays(table, lightcone, sieve_mask):
     otswap.reject_mask_crossings(r, otswap.Mask(sieve_mask))
     rebuilt = otswap.Result.from_arrays(r.displacement, r.valid, r.tracers,
                                         tracers_sky=r.tracers_sky, angle_unit="deg", distances=table,
-                                        outside_redshift_cut=r.outside_redshift_cut, config=r.config)
+                                        outside_redshift_cut=r.outside_redshift_cut, config=r.config, geometry="lightcone_sky")
     for name in ("mean_displacement", "valid_realizations", "lagrangian", "lagrangian_sky",
                  "displacement", "valid", "tracers", "outside_redshift_cut",
                  "outside_mask"):
@@ -2709,7 +2709,7 @@ def test_result_from_arrays(table, lightcone, sieve_mask):
     valid = box.valid.copy()
     valid[1, :20] = False
     valid[:, 5] = False
-    partial = otswap.Result.from_arrays(box.displacement, valid, box.tracers)
+    partial = otswap.Result.from_arrays(box.displacement, valid, box.tracers, geometry="box")
     assert partial.geometry == "box" and partial.lagrangian_sky is None
     expected = (box.displacement * valid[..., None]).sum(axis=0)
     some = partial.valid_realizations > 0
@@ -2732,14 +2732,14 @@ def test_result_from_arrays(table, lightcone, sieve_mask):
                                           outside_box=np.zeros(len(t)))),
                          ((d[:, :0], v[:, :0], t[:0]), {})):
         with pytest.raises(otswap.Error):
-            otswap.Result.from_arrays(*args, **kwargs)
+            otswap.Result.from_arrays(*args, **kwargs, geometry="box")
     with pytest.raises(otswap.Error):
         otswap.recompute_means("result")
 
     limited = otswap.reconstruct_box(box_catalogue(), box=LIMITS,
                                      config=otswap.Config(n_realizations=2, seed=2, verbosity="silent"))
     back = otswap.Result.from_arrays(limited.displacement, limited.valid,
-                                     limited.tracers, outside_box=limited.outside_box.astype(np.uint8))
+                                     limited.tracers, outside_box=limited.outside_box.astype(np.uint8), geometry="box")
     for name in ("mean_displacement", "valid_realizations", "lagrangian", "outside_box"):
         assert same_bytes(getattr(back, name), getattr(limited, name)), name
     assert back.box is None and back.selection.box_limits is None
@@ -2749,14 +2749,14 @@ def test_result_from_arrays(table, lightcone, sieve_mask):
     arrays = (limited.displacement, limited.valid, limited.tracers)
     assert back.config == otswap.Config(n_realizations=2) and back.distances is None
     given = otswap.Config(n_realizations=2, seed=11, cell_size=2.0, reject_crossings=False, verbosity="silent")
-    assert otswap.Result.from_arrays(*arrays, config=given).config == given
+    assert otswap.Result.from_arrays(*arrays, config=given, geometry="box").config == given
     with pytest.raises(otswap.Error, match=r"^config\.n_realizations is 3 and the arrays hold 2 realizations; "
                                            "they must be equal$"):
-        otswap.Result.from_arrays(*arrays, config=otswap.Config(n_realizations=3))
+        otswap.Result.from_arrays(*arrays, config=otswap.Config(n_realizations=3), geometry="box")
     with pytest.raises(otswap.Error, match="config must be an otswap.Config"):
-        otswap.Result.from_arrays(*arrays, config=dict(seed=1))
+        otswap.Result.from_arrays(*arrays, config=dict(seed=1), geometry="box")
     with pytest.raises(TypeError):
-        otswap.Result.from_arrays(*arrays, seed=3)
+        otswap.Result.from_arrays(*arrays, seed=3, geometry="box")
 
 
 def test_catalogue_stores_shift_factor_and_valid_realizations(table, lightcone):
@@ -2852,7 +2852,7 @@ def test_write_displacement_complete_round_trip(tmp_path, table, lightcone, siev
     np.testing.assert_allclose(v[0, :, 6:9], r.tracers_sky, rtol=1e-15, atol=0)
     back = otswap.Result.from_arrays(v[:, :, 3:6], k[:, :, 2], v[0, :, 0:3],
                                      tracers_sky=v[0, :, 6:9], angle_unit="deg", distances=table,
-                                     outside_redshift_cut=k[0, :, 3], outside_mask=k[0, :, 4], config=r.config)
+                                     outside_redshift_cut=k[0, :, 3], outside_mask=k[0, :, 4], config=r.config, geometry="lightcone_sky")
     for field in ("displacement", "valid", "tracers", "mean_displacement",
                   "valid_realizations", "lagrangian", "lagrangian_sky"):
         assert same_bytes(getattr(back, field), getattr(r, field)), field
@@ -2893,7 +2893,7 @@ def test_write_displacement_complete_parts(tmp_path, table, lightcone):
     header = fits.read_bytes()
     assert header.count(b"EXTNAME = 'MPSPROF ") == 1 and header.count(b"EXTNAME = 'DISTANCE'") == 1
     back = otswap.Result.from_arrays(r.displacement, r.valid, r.tracers,
-                                     tracers_sky=r.tracers_sky, angle_unit="deg", distances=table)
+                                     tracers_sky=r.tracers_sky, angle_unit="deg", distances=table, geometry="lightcone_sky")
     otswap.io.write_displacement_complete(path, back)
     assert not mps.exists() and distances.exists(), "from_arrays: a table, no profile"
 
@@ -3036,7 +3036,7 @@ def test_read_displacement_complete_from_arrays(tmp_path, table, lightcone):
                          config=otswap.Config(n_realizations=2, seed=5, verbosity="silent"))
     built = otswap.Result.from_arrays(r.displacement, r.valid, r.tracers,
                                       tracers_sky=r.tracers_sky, angle_unit="deg", distances=table,
-                                      outside_redshift_cut=r.outside_redshift_cut, config=r.config)
+                                      outside_redshift_cut=r.outside_redshift_cut, config=r.config, geometry="lightcone_sky")
     path = tmp_path / "built.fits"
     otswap.io.write_displacement_complete(path, built)
     back = otswap.io.read_displacement_complete(path, angle_unit="deg")
@@ -3326,21 +3326,21 @@ def test_ids_in_files_and_catalogues(tmp_path, table):
             writer(path, value, groups=["index"])
 
 
-# Result.from_arrays(ids=): the setter's conversion, checks and storage.
+# Result.from_arrays(ids=, geometry="box"): the setter's conversion, checks and storage.
 def test_from_arrays_ids():
     r = otswap.reconstruct_box(box_catalogue(),
                                config=otswap.Config(n_realizations=2, seed=1, verbosity="silent"))
     n = r.n_objects
     arrays = (r.displacement, r.valid, r.tracers)
-    assert np.array_equal(otswap.Result.from_arrays(*arrays).ids, np.arange(n))
-    assert np.array_equal(otswap.Result.from_arrays(*arrays, ids=None).ids, np.arange(n))
+    assert np.array_equal(otswap.Result.from_arrays(*arrays, geometry="box").ids, np.arange(n))
+    assert np.array_equal(otswap.Result.from_arrays(*arrays, ids=None, geometry="box").ids, np.arange(n))
     ids = np.arange(n) * -5 - 1
-    back = otswap.Result.from_arrays(*arrays, ids=ids.astype(float), config=otswap.Config(n_realizations=2, seed=3))
+    back = otswap.Result.from_arrays(*arrays, ids=ids.astype(float), config=otswap.Config(n_realizations=2, seed=3), geometry="box")
     assert np.array_equal(back.ids, ids) and back.config.seed == 3
     with pytest.raises(otswap.Error, match=f"^ids holds 2 entries for {n} objects; give one per object, or none$"):
-        otswap.Result.from_arrays(*arrays, ids=[1, 2])
+        otswap.Result.from_arrays(*arrays, ids=[1, 2], geometry="box")
     with pytest.raises(otswap.Error, match="^ids holds -1 twice, at entries 0 and 4; each object needs its own ID$"):
-        otswap.Result.from_arrays(*arrays, ids=np.r_[-1, 1, 2, 3, -1, np.arange(5, n)])
+        otswap.Result.from_arrays(*arrays, ids=np.r_[-1, 1, 2, 3, -1, np.arange(5, n)], geometry="box")
 
 
 @needs_cpp
@@ -3361,3 +3361,69 @@ def test_writers_match_cpp(tmp_path, table, lightcone, sieve_mask):
     for suffix in ("displacements.dat", "displacements.mps.dat", "displacements.distances.dat", "complete.fits",
                    "complete.dat", "complete.mps.dat", "complete.distances.dat", "mps.dat"):
         assert (tmp_path / f"py.{suffix}").read_bytes() == open(f"{out}.{suffix}", "rb").read(), suffix
+
+
+# Result.from_arrays(geometry=): required, never inferred; the Cartesian lightcone form computes
+# tracers_sky, and its lagrangian_sky and outsideDistanceCut survive a file without tables.
+def test_from_arrays_geometry(table, lightcone, tmp_path):
+    tracers_sky, randoms_sky = lightcone
+    tracers = otswap.to_cartesian(tracers_sky, table, angle_unit="deg")
+    randoms = otswap.to_cartesian(randoms_sky, table, angle_unit="deg")
+    quiet = otswap.Config(n_realizations=2, seed=5, verbosity="silent")
+    r = lightcone_result(table, lightcone, tracers=tracers, randoms=randoms, n_bins=2, config=quiet)
+    arrays = (r.displacement, r.valid, r.tracers)
+    with pytest.raises(TypeError):
+        otswap.Result.from_arrays(*arrays)
+    for kind in ("box", "lightcone_sky", "lightcone_cartesian", None, "Box"):
+        if kind in ("box", "lightcone_sky", "lightcone_cartesian"):
+            continue
+        with pytest.raises((otswap.Error, TypeError)):
+            otswap.Result.from_arrays(*arrays, geometry=kind)
+
+    def same(a, b, sky=True):
+        for name in ("mean_displacement", "valid_realizations", "lagrangian", "lagrangian_sky",
+                     "lagrangian_distance", "valid", "displacement") + (("tracers_sky",) if sky else ()):
+            assert same_bytes(getattr(a, name), getattr(b, name)), name
+        assert a.geometry == b.geometry and a.angle_unit == b.angle_unit
+
+    for degrees in ("deg", "rad"):
+        rebuilt = otswap.Result.from_arrays(*arrays, geometry="lightcone_cartesian", angle_unit=degrees,
+                                            distances=table, config=r.config)
+        assert rebuilt.geometry == "lightcone_cartesian" and rebuilt.angle_unit == degrees
+        if degrees == "deg":
+            same(rebuilt, r)
+    given = otswap.Result.from_arrays(*arrays, geometry="lightcone_cartesian", angle_unit="deg",
+                                      distances=table, tracers_sky=r.tracers_sky, config=r.config)
+    same(given, r, sky=False)
+    assert np.allclose(given.tracers_sky, r.tracers_sky, rtol=1e-14, atol=0)
+
+    bare = lightcone_result(table, lightcone, tracers=tracers, randoms=randoms, n_bins=2, config=quiet)
+    without = otswap.Result.from_arrays(*arrays, geometry="lightcone_cartesian", angle_unit="deg")
+    assert without.distances is None and np.isnan(without.tracers_sky[:, 2]).all()
+    assert same_bytes(without.tracers_sky[:, :2], bare.tracers_sky[:, :2])
+    assert without.lagrangian_sky.shape == (r.n_objects, 3)
+    assert same_bytes(without.lagrangian_sky[:, :2], bare.lagrangian_sky[:, :2])
+
+    with pytest.raises(otswap.Error, match="angle_unit"):
+        otswap.Result.from_arrays(*arrays, geometry="lightcone_cartesian")
+    with pytest.raises(otswap.Error, match="lightcone_sky"):
+        otswap.Result.from_arrays(*arrays, geometry="lightcone_sky", angle_unit="deg", distances=table)
+    with pytest.raises(otswap.Error, match="geometry"):
+        otswap.Result.from_arrays(*arrays, geometry="lightcone")
+    with pytest.raises(otswap.Error, match="describe a lightcone"):
+        otswap.Result.from_arrays(*arrays, geometry="box", angle_unit="deg")
+    cube = ((0, 0, 0), (1, 1, 1))
+    for extra in (dict(outside_box=np.zeros(r.n_objects)), dict(periodic=True, box=cube), dict(box=cube)):
+        for kind in ("lightcone_sky", "lightcone_cartesian"):
+            with pytest.raises(otswap.Error, match="box result"):
+                otswap.Result.from_arrays(*arrays, geometry=kind, angle_unit="deg", distances=table,
+                                          tracers_sky=r.tracers_sky, **extra)
+
+    path = tmp_path / "cart.dat"
+    otswap.io.write_displacement_complete(path, without, lightcone_tables=False)
+    back = otswap.io.read_displacement_complete(path, angle_unit="deg")
+    assert back.geometry == "lightcone_cartesian" and same_bytes(back.lagrangian_sky[:, :2], without.lagrangian_sky[:, :2])
+    assert "outsideDistanceCut" in path.read_text()
+    again = tmp_path / "again.dat"
+    otswap.io.write_displacement_complete(again, back, lightcone_tables=False)
+    assert "outsideDistanceCut" in again.read_text()
