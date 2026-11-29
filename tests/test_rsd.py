@@ -197,7 +197,7 @@ def test_shifts():
 def test_real_space_lightcone(table, lightcone):
     tracers, result = lightcone
     c = otswap.real_space_lightcone(result, distances=table, bias=BIAS, sigma=10.0, correction=QUIET)
-    assert c.n_objects == len(tracers) and c.geometry == "lightcone" and c.angle_unit == "deg"
+    assert c.n_objects == len(tracers) and c.geometry == "lightcone_sky" and c.angle_unit == "deg"
     assert c.sky.shape == (len(tracers), 3) and not c.sky.flags.writeable
     assert c.sky is c.sky, "converted once and kept"
     ok = ~np.isnan(c.sky[:, 2])

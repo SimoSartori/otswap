@@ -103,12 +103,11 @@ namespace {
   /// tracers (and their sky coordinates in a lightcone), the mean
   /// displacements and the counts of valid realizations; and its ids, which
   /// the catalogue copies.
-  void check_result (const otswap::Result& result, const otswap::Geometry geometry,
+  void check_result (const otswap::Result& result, const bool lightcone,
                      const std::string& function)
   {
     const std::size_t n = result.nObjects;
-    const bool lightcone = geometry == otswap::Geometry::Lightcone;
-    if (result.geometry != geometry)
+    if ((result.geometry != otswap::Geometry::Box) != lightcone)
       throw otswap::Error(function + " corrects a " + (lightcone ? "lightcone" : "box") +
                           " result, and this one was reconstructed in " +
                           (lightcone ? "box" : "lightcone") + " geometry");
@@ -237,7 +236,7 @@ namespace {
     catalog.nObjects = n;
     catalog.geometry = result.geometry;
     catalog.ids = result.ids;
-    if (result.geometry == otswap::Geometry::Lightcone) catalog.sky.assign(3 * n, kNaN);
+    if (result.geometry != otswap::Geometry::Box) catalog.sky.assign(3 * n, kNaN);
     catalog.cartesian.assign(3 * n, kNaN);
     catalog.shift.assign(n, kNaN);
     catalog.factor.assign(n, kNaN);
@@ -629,7 +628,7 @@ otswap::RealSpaceCatalog otswap::realSpaceLightcone (const Result& result,
                                                      const CorrectionConfig& config)
 {
   const auto start = std::chrono::steady_clock::now();
-  check_result(result, Geometry::Lightcone, "realSpaceLightcone");
+  check_result(result, true, "realSpaceLightcone");
   internal::check_bias_table(bias.redshift, bias.bias, "the bias table");
   if (!distances.hasGrowthRate())
     throw Error("the distance table carries no growth rate, which the correction needs");
@@ -781,7 +780,7 @@ otswap::RealSpaceCatalog otswap::realSpaceBox (const Result& result,
 {
   const auto start = std::chrono::steady_clock::now();
   check_axis(axis);
-  check_result(result, Geometry::Box, "realSpaceBox");
+  check_result(result, false, "realSpaceBox");
   const double factor = rsdFactorBox(redshift, distances, bias);
 
   const std::size_t n = result.nObjects;

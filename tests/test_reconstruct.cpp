@@ -682,7 +682,7 @@ int main ()
 
       std::set<std::array<double, 3>> cartUsed;
       for (std::size_t i = 0; i < nLc; ++i) cartUsed.insert(matched(bare, i));
-      check(cartUsed.size() == nLc && bare.geometry == Geometry::Lightcone && bare.tracers == cart,
+      check(cartUsed.size() == nLc && bare.geometry == Geometry::LightconeCartesian && bare.tracers == cart,
             "a lightcone result, the tracers as given, the matching a permutation");
 
       const MpsProfile measured = measureMpsProfile(cart, skyAreaDeg2, nBins, {}, Verbosity::Silent);

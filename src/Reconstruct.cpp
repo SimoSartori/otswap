@@ -552,7 +552,7 @@ void otswap::internal::summarize (Result& result)
   }
   else result.lagrangian.clear();
 
-  if (result.geometry == Geometry::Lightcone && !result.lagrangian.empty() &&
+  if (result.geometry != Geometry::Box && !result.lagrangian.empty() &&
       (result.distances || !result.mpsProfile.distance.empty()))
     sky_of_positions(result.lagrangian, result.distances.get(), result.lagrangianSky,
                      &result.lagrangianDistance);

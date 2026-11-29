@@ -84,7 +84,8 @@
  *  units". Each column has a description and, where it has one, a unit.
  *  Every header carries PRODUCT, what the file holds, and OTSWAPV, the
  *  library version; those of a Result or a RealSpaceCatalog also carry
- *  GEOMETRY, box or lightcone, and NOBJECTS; then those of the product,
+ *  GEOMETRY, box, lightcone_sky or lightcone_cartesian (a file with
+ *  lightcone is read as lightcone_sky), and NOBJECTS; then those of the product,
  *  listed with each writer.
  */
 

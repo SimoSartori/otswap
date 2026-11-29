@@ -53,6 +53,13 @@ namespace {
 
   constexpr double kPi = 3.14159265358979323846;
 
+  const char* geometry_string (const otswap::Geometry g)
+  {
+    if (g == otswap::Geometry::LightconeSky) return "lightcone_sky";
+    if (g == otswap::Geometry::LightconeCartesian) return "lightcone_cartesian";
+    return "box";
+  }
+
   const char* verbosity_name (const otswap::Verbosity v)
   {
     if (v == otswap::Verbosity::Silent) return "silent";
@@ -255,7 +262,7 @@ NB_MODULE(_otswap_crosstest, m)
     nb::dict d;
     d["n_objects"] = r.nObjects;
     d["n_realizations"] = r.nRealizations;
-    d["geometry"] = r.geometry == otswap::Geometry::Box ? "box" : "lightcone";
+    d["geometry"] = geometry_string(r.geometry);
     d["seed"] = r.config.seed;
     d["has_distances"] = (bool)r.distances;
     d["first_tracers_sky"] = row_or_none(r.tracersSky);
@@ -270,7 +277,7 @@ NB_MODULE(_otswap_crosstest, m)
   m.def("catalog_fields", [] (const otswap::RealSpaceCatalog& c) {
     nb::dict d;
     d["n_objects"] = c.nObjects;
-    d["geometry"] = c.geometry == otswap::Geometry::Box ? "box" : "lightcone";
+    d["geometry"] = geometry_string(c.geometry);
     d["axis"] = c.axis;
     d["sigma"] = c.sigma;
     d["first_sky"] = row_or_none(c.sky);

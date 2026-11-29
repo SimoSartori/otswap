@@ -35,7 +35,7 @@ catalogue, when one corrected position falls outside the distance table.
 | `RedshiftCut`, `min`, `max` | `RedshiftCut`, `min`, `max`; keyword `redshift_cut` | also a pair `(min, max)` |
 | `DistanceCut`, `min`, `max` | `DistanceCut`, `min`, `max`; keyword `distance_cut` | also a pair `(min, max)`; of the `_cartesian` functions only |
 | `BoxLimits`, `lower`, `upper` | `BoxLimits`, `lower`, `upper`; keyword `box` | also a pair `((x0, y0, z0), (x1, y1, z1))` |
-| `Geometry` | `"box"`, `"lightcone"` | the `geometry` property |
+| `Geometry` | `"box"`, `"lightcone_sky"`, `"lightcone_cartesian"` | the `geometry` property; the sky and Cartesian reconstructions |
 | `PixelOrdering` | keyword `nest` of `Mask.from_array` | |
 
 ## Distances and coordinates

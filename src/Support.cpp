@@ -185,6 +185,20 @@ void otswap::internal::check_flags (const Result& result)
 // ============================================================================
 
 
+const char* otswap::internal::geometry_name (const Geometry g)
+{
+  switch (g) {
+    case Geometry::Box: return "box";
+    case Geometry::LightconeSky: return "lightcone_sky";
+    case Geometry::LightconeCartesian: return "lightcone_cartesian";
+  }
+  return "box";
+}
+
+
+// ============================================================================
+
+
 void otswap::internal::check_ids (const std::vector<std::int64_t>& ids, const std::size_t nObjects)
 {
   if (ids.empty()) return;

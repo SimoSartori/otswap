@@ -438,7 +438,7 @@ void otswap::rejectMaskCrossings (Result& result, const Mask& mask,
   const std::size_t nDisplacements = (std::size_t)nRealizations * nObjects;
   const std::size_t expected = 3 * nDisplacements;
 
-  if (result.geometry != Geometry::Lightcone)
+  if (result.geometry == Geometry::Box)
     throw Error("rejectMaskCrossings filters a lightcone result, and this one has box geometry; "
                 "a box has no sky to filter against");
 

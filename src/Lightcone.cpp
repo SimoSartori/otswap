@@ -649,7 +649,7 @@ namespace {
       }
       third = z;
     }
-    result.geometry = Geometry::Lightcone;
+    result.geometry = Geometry::LightconeCartesian;
     result.mpsProfile = std::move(profile);
     if (distances != nullptr) result.distances = std::make_shared<const DistanceTable>(*distances);
     result.selection = counts;
@@ -764,7 +764,7 @@ namespace {
       }
     }
     result.tracersSky = tracersSky;
-    result.geometry = Geometry::Lightcone;
+    result.geometry = Geometry::LightconeSky;
     result.mpsProfile = std::move(profile);
     result.distances = std::make_shared<const DistanceTable>(distances);
     result.selection = counts;

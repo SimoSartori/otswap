@@ -774,7 +774,7 @@ namespace {
   nb::object result_object (otswap::Result&& r, const bool degrees)
   {
     r.config.log = &std::clog;
-    const bool lightcone = r.geometry == otswap::Geometry::Lightcone;
+    const bool lightcone = r.geometry != otswap::Geometry::Box;
     nb::object self = nb::cast(std::move(r), nb::rv_policy::move);
     if (lightcone) set_entry(result_state, self, degrees);
     return self;
@@ -784,7 +784,7 @@ namespace {
   /// gets its entry with the unit of the result it corrects.
   nb::object catalog_object (otswap::RealSpaceCatalog&& c, const bool degrees)
   {
-    const bool lightcone = c.geometry == otswap::Geometry::Lightcone;
+    const bool lightcone = c.geometry != otswap::Geometry::Box;
     nb::object self = nb::cast(std::move(c), nb::rv_policy::move);
     if (lightcone) set_entry(catalog_state, self, degrees);
     return self;
@@ -1362,7 +1362,7 @@ NB_MODULE(_otswap, m)
           bool degrees = false;
           if (!tracersSky.is_none()) {
             degrees = in_degrees(angleUnit);
-            r.geometry = otswap::Geometry::Lightcone;
+            r.geometry = otswap::Geometry::LightconeSky;
             r.tracersSky = shaped(tracersSky, "tracers_sky", {n, 3});
             if (degrees) sky_to_radians(r.tracersSky, "tracers_sky");
             r.distances = std::make_shared<const otswap::DistanceTable>(
@@ -1386,8 +1386,8 @@ NB_MODULE(_otswap, m)
     .def_prop_ro("n_realizations_mean", [] (ResultHandle self) { return result_of(self).nRealizationsMean; },
                  "The realizations averaged into the one realization of a mean read from file; 1 otherwise.")
     .def_prop_ro("geometry", [] (ResultHandle self) {
-        return nb::str(result_of(self).geometry == otswap::Geometry::Box ? "box" : "lightcone");
-      }, "\"box\" or \"lightcone\".")
+        return nb::str(otswap::internal::geometry_name(result_of(self).geometry));
+      }, "\"box\", \"lightcone_sky\" or \"lightcone_cartesian\".")
     .def_prop_ro("angle_unit", [] (ResultHandle self) -> nb::object {
         if (result_of(self).geometry == otswap::Geometry::Box) return nb::none();
         return nb::str(degrees_of(result_state, self) ? "deg" : "rad");
@@ -1845,8 +1845,8 @@ NB_MODULE(_otswap, m)
       "A catalogue moved to real space; row i describes input tracer i.")
     .def_prop_ro("n_objects", [] (const otswap::RealSpaceCatalog& c) { return c.nObjects; })
     .def_prop_ro("geometry", [] (const otswap::RealSpaceCatalog& c) {
-        return nb::str(c.geometry == otswap::Geometry::Box ? "box" : "lightcone");
-      }, "\"box\" or \"lightcone\".")
+        return nb::str(otswap::internal::geometry_name(c.geometry));
+      }, "\"box\", \"lightcone_sky\" or \"lightcone_cartesian\".")
     .def_prop_ro("ids", [] (const otswap::RealSpaceCatalog& c) {
         return checked_ids(c.ids, c.nObjects, "catalogue");
       }, nb::rv_policy::reference,

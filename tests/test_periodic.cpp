@@ -314,7 +314,7 @@ int main ()
     edited.box.reset();
     check_throws([&] { recomputeMeans(edited); }, "a periodic result without a box is refused");
     edited.box = cube;
-    edited.geometry = Geometry::Lightcone;
+    edited.geometry = Geometry::LightconeSky;
     check_throws([&] { recomputeMeans(edited); }, "a periodic lightcone result is refused");
   }
 
