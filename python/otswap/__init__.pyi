@@ -279,6 +279,7 @@ class Result:
         valid: ArrayLike,
         tracers: ArrayLike,
         *,
+        geometry: Literal["box", "lightcone_sky", "lightcone_cartesian"],
         tracers_sky: Optional[ArrayLike] = None,
         angle_unit: Optional[AngleUnit] = None,
         distances: Optional["DistanceTable"] = None,
@@ -300,20 +301,29 @@ class Result:
             Each entry 0 or 1 (or bool).
         tracers : array_like, shape (n_objects, 3)
             Cartesian, in coordinate units.
+        geometry : {"box", "lightcone_sky", "lightcone_cartesian"}
+            Required; never inferred. ``"box"`` takes none of ``tracers_sky``,
+            ``angle_unit`` and ``distances``. ``"lightcone_sky"`` requires all
+            three. ``"lightcone_cartesian"`` requires ``angle_unit`` (the unit
+            of ``tracers_sky`` and of the sky arrays of the result) and takes
+            the other two as optional. ``outside_box``, ``periodic`` and
+            ``box`` describe a box result and raise for either lightcone.
         tracers_sky : array_like, shape (n_objects, 3), optional
-            For a lightcone result, with its ``angle_unit`` and the
-            ``distances`` table of the reconstruction, from which
-            ``lagrangian_sky`` is computed. Without it the result is a box
-            result, and neither may be given. A lightcone result of
-            ``reconstruct_lightcone_cartesian`` made without a distance table
-            cannot be rebuilt here, ``distances`` being required with
-            ``tracers_sky``; ``io.read_displacement_complete`` rebuilds it
-            from its file.
+            Right ascension, declination and redshift, in ``angle_unit``. For
+            ``"lightcone_cartesian"`` it is computed from ``tracers`` when
+            omitted, as ``reconstruct_lightcone_cartesian`` does: the
+            redshift from ``distances`` when given, NaN otherwise and where a
+            distance falls outside the table.
+        angle_unit : {"deg", "rad"}, optional
+            For a lightcone result.
+        distances : DistanceTable, optional
+            The table of the reconstruction, from which ``lagrangian_sky`` is
+            computed. For ``"lightcone_cartesian"`` without it, the redshifts
+            are NaN.
         outside_redshift_cut, outside_mask, outside_distance_cut : array_like, shape (n_objects,), optional
             0 or 1; all 0 when omitted.
         outside_box : array_like, shape (n_objects,), optional
-            0 or 1; all 0 when omitted. For a box result only: raises with
-            ``tracers_sky``.
+            0 or 1; all 0 when omitted. For a box result only.
         ids : array_like, shape (n_objects,), optional
             The IDs, checked and stored as by assigning ``Result.ids``; none
             when omitted.
@@ -331,8 +341,7 @@ class Result:
             The limits of the box, recorded as ``box`` and
             ``selection.box_limits``, as ``reconstruct_box`` does when given
             ``box``. Required with ``periodic``, each side then an integer
-            multiple of the shortest. For a box result only: raises with
-            ``tracers_sky``.
+            multiple of the shortest. For a box result only.
 
         Notes
         -----

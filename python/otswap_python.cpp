@@ -1325,7 +1325,7 @@ NB_MODULE(_otswap, m)
                              "Displacement field produced by a reconstruction.")
     .def_static("from_arrays",
         [] (nb::handle displacement, nb::handle valid, nb::handle tracers,
-            nb::handle tracersSky, nb::handle angleUnit, nb::handle distances,
+            nb::handle geometryArg, nb::handle tracersSky, nb::handle angleUnit, nb::handle distances,
             nb::handle outsideRedshiftCut, nb::handle outsideMask, nb::handle outsideBox,
             nb::handle ids, nb::handle config, bool periodic, nb::handle boxArg,
             nb::handle outsideDistanceCut) {
@@ -1346,17 +1346,33 @@ NB_MODULE(_otswap, m)
             ? std::vector<std::uint8_t>(n, 0) : flags(outsideMask, "outside_mask", {n});
           r.outsideDistanceCut = outsideDistanceCut.is_none()
             ? std::vector<std::uint8_t>(n, 0) : flags(outsideDistanceCut, "outside_distance_cut", {n});
-          if (!outsideBox.is_none() && !tracersSky.is_none())
-            throw otswap::Error("outside_box describes a box result, and tracers_sky a lightcone "
-                                "one; give outside_box without tracers_sky");
+          if (!nb::isinstance<nb::str>(geometryArg))
+            throw otswap::Error("geometry must be \"box\", \"lightcone_sky\" or \"lightcone_cartesian\"");
+          const std::string geometry = nb::borrow<nb::str>(geometryArg).c_str();
+          otswap::Geometry kind;
+          if (geometry == "box") kind = otswap::Geometry::Box;
+          else if (geometry == "lightcone_sky") kind = otswap::Geometry::LightconeSky;
+          else if (geometry == "lightcone_cartesian") kind = otswap::Geometry::LightconeCartesian;
+          else
+            throw otswap::Error("geometry is '" + geometry + "'; it must be \"box\", \"lightcone_sky\" "
+                                "or \"lightcone_cartesian\"");
+          const bool lightcone = kind != otswap::Geometry::Box;
+          const std::string name = otswap::internal::geometry_name(kind);
+          if (lightcone && (!outsideBox.is_none() || periodic || !boxArg.is_none()))
+            throw otswap::Error(std::string(!outsideBox.is_none() ? "outside_box" : periodic ? "periodic" : "box") +
+                                " describes a box result, and geometry is \"" + name + "\"");
+          if (!lightcone && (!tracersSky.is_none() || !angleUnit.is_none() || !distances.is_none()))
+            throw otswap::Error("tracers_sky, angle_unit and distances describe a lightcone result, and "
+                                "geometry is \"box\"");
+          if (kind == otswap::Geometry::LightconeSky &&
+              (tracersSky.is_none() || angleUnit.is_none() || distances.is_none()))
+            throw otswap::Error("geometry \"lightcone_sky\" needs tracers_sky, angle_unit and distances");
+          if (kind == otswap::Geometry::LightconeCartesian && angleUnit.is_none())
+            throw otswap::Error("geometry \"lightcone_cartesian\" needs angle_unit, \"deg\" or \"rad\"");
           r.outsideBox = outsideBox.is_none()
             ? std::vector<std::uint8_t>(n, 0) : flags(outsideBox, "outside_box", {n});
           r.ids = ids_value(ids, n);
           if (periodic || !boxArg.is_none()) {
-            if (!tracersSky.is_none())
-              throw otswap::Error(std::string(periodic ? "periodic" : "box") +
-                                  " describes a box result, and tracers_sky a lightcone one; "
-                                  "give it without tracers_sky");
             const std::optional<otswap::BoxLimits> limits = to_box(boxArg);
             if (!limits)
               throw otswap::Error("a periodic result needs the limits of its box; give box");
@@ -1376,27 +1392,28 @@ NB_MODULE(_otswap, m)
                                   " realizations; they must be equal");
           }
           bool degrees = false;
-          if (!tracersSky.is_none()) {
+          if (lightcone) {
             degrees = in_degrees(angleUnit);
-            r.geometry = otswap::Geometry::LightconeSky;
-            r.tracersSky = shaped(tracersSky, "tracers_sky", {n, 3});
-            if (degrees) sky_to_radians(r.tracersSky, "tracers_sky");
-            r.distances = std::make_shared<const otswap::DistanceTable>(
-              instance<otswap::DistanceTable>(distances, "distances", "DistanceTable"));
+            r.geometry = kind;
+            if (!distances.is_none())
+              r.distances = std::make_shared<const otswap::DistanceTable>(
+                instance<otswap::DistanceTable>(distances, "distances", "DistanceTable"));
+            if (!tracersSky.is_none()) {
+              r.tracersSky = shaped(tracersSky, "tracers_sky", {n, 3});
+              if (degrees) sky_to_radians(r.tracersSky, "tracers_sky");
+            }
+            else otswap::internal::sky_of_positions(r.tracers, r.distances.get(), r.tracersSky);
           }
-          else if (!angleUnit.is_none() || !distances.is_none())
-            throw otswap::Error("angle_unit and distances describe tracers_sky; give them with it, "
-                                "for a lightcone result, or not at all");
           otswap::recomputeMeans(r);
           return result_object(std::move(r), degrees);
         },
         "displacement"_a.none(), "valid"_a.none(), "tracers"_a.none(),
-        nb::kw_only(), "tracers_sky"_a = nb::none(), "angle_unit"_a = nb::none(),
+        nb::kw_only(), "geometry"_a, "tracers_sky"_a = nb::none(), "angle_unit"_a = nb::none(),
         "distances"_a = nb::none(), "outside_redshift_cut"_a = nb::none(),
         "outside_mask"_a = nb::none(), "outside_box"_a = nb::none(), "ids"_a = nb::none(),
         "config"_a = nb::none(), "periodic"_a = false, "box"_a = nb::none(),
         "outside_distance_cut"_a = nb::none(),
-        "Build a result from its arrays, as read back from a file; the means are recomputed.")
+        "Build a result from its arrays, as read back from a file; geometry is required and the means are recomputed.")
     .def_prop_ro("n_objects", [] (ResultHandle self) { return result_of(self).nObjects; })
     .def_prop_ro("n_realizations", [] (ResultHandle self) { return result_of(self).nRealizations; })
     .def_prop_ro("n_realizations_mean", [] (ResultHandle self) { return result_of(self).nRealizationsMean; },

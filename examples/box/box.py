@@ -208,7 +208,7 @@ def main():
     n_half = read_back.n_realizations // 2
     valid = read_back.valid.copy()
     valid[n_half:] = False
-    half = otswap.Result.from_arrays(read_back.displacement, valid, read_back.tracers)
+    half = otswap.Result.from_arrays(read_back.displacement, valid, read_back.tracers, geometry="box")
 
     difference = half.mean_displacement - read_back.mean_displacement
     print(f"rms difference between the mean displacements of {n_half} and {read_back.n_realizations} "

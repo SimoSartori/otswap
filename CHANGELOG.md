@@ -23,6 +23,19 @@
   `io.read_displacement_mean` take `angle_unit` only for a lightcone file: a box
   file read with `angle_unit` raises `otswap.Error`, and a lightcone file
   without it raises too.
+- **Breaking (Python):** `Result.from_arrays` takes a required keyword
+  `geometry=`, `"box"`, `"lightcone_sky"` or `"lightcone_cartesian"`, and no
+  longer infers it from `tracers_sky`; every call must add it.
+- `Result.from_arrays(geometry="lightcone_cartesian", angle_unit=...)` builds a
+  Cartesian lightcone result without `tracers_sky`, which it computes from
+  `tracers` as `reconstruct_lightcone_cartesian` does (the redshift from
+  `distances` when given, NaN otherwise); `distances` is optional. A box
+  `geometry` refuses `tracers_sky`, `angle_unit` and `distances`; a lightcone
+  one refuses `outside_box`, `periodic` and `box`.
+- A Cartesian lightcone result without a distance table or profile now has
+  `lagrangian_sky` and `lagrangian_distance` (right ascension and declination,
+  NaN redshift), as its reconstruction has, and its complete and mean files
+  keep the `outsideDistanceCut` column. No result of a reconstruction changes.
 
 ### Build and documentation
 
