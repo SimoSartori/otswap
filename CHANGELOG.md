@@ -19,6 +19,10 @@
 - **Breaking (files):** the `GEOMETRY` keyword holds `box`, `lightcone_sky` or
   `lightcone_cartesian`; files with `lightcone` are read as `lightcone_sky`.
   Columns and other keywords are unchanged.
+- **Breaking (Python):** `io.read_displacement_complete` and
+  `io.read_displacement_mean` take `angle_unit` only for a lightcone file: a box
+  file read with `angle_unit` raises `otswap.Error`, and a lightcone file
+  without it raises too.
 
 ### Build and documentation
 

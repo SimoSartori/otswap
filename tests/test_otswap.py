@@ -1110,7 +1110,7 @@ def test_reconstruct_box_periodic(tmp_path, table, capsys):
     for name in ("p.dat", "p.fits"):
         path = tmp_path / name
         otswap.io.write_displacement_complete(path, r)
-        back = otswap.io.read_displacement_complete(path, angle_unit="deg")
+        back = otswap.io.read_displacement_complete(path)
         assert back.periodic and back.selection.periodic
         assert back.selection.tracers_wrapped == s.tracers_wrapped
         assert same_values(back.displacement, r.displacement) and same_values(back.lagrangian, r.lagrangian)
@@ -2992,7 +2992,7 @@ def test_read_displacement_complete_box(tmp_path, name):
                                config=otswap.Config(n_realizations=2, seed=1, verbosity="silent"))
     path = tmp_path / name
     otswap.io.write_displacement_complete(path, r)
-    back = otswap.io.read_displacement_complete(path, angle_unit="rad")
+    back = otswap.io.read_displacement_complete(path)
     same_result(back, r, name.endswith(".fits"))
     assert back.angle_unit is None and back.outside_box.any() and back.selection.box_limits is not None
 
@@ -3001,7 +3001,7 @@ def test_read_displacement_complete_box(tmp_path, name):
 # or table, and for a box the bounding box of its tracers.
 @pytest.mark.parametrize("ext", [".dat", ".fits"])
 def test_read_displacement_complete_v010(ext):
-    box = otswap.io.read_displacement_complete(os.path.join(DATA, "v0.1.0_box" + ext), angle_unit="deg")
+    box = otswap.io.read_displacement_complete(os.path.join(DATA, "v0.1.0_box" + ext))
     assert box.geometry == "box" and box.n_objects == 500 and box.n_realizations == 2 and box.config.seed == 2026
     assert np.array_equal(box.ids, np.arange(500)) and not box.outside_box.any()
     t = box.tracers
@@ -3017,7 +3017,7 @@ def test_read_displacement_complete_errors(tmp_path, table, lightcone):
                          config=otswap.Config(n_realizations=2, seed=5, verbosity="silent"))
     path = tmp_path / "run.dat"
     otswap.io.write_displacement_complete(path, r)
-    with pytest.raises(TypeError):
+    with pytest.raises(otswap.Error, match="holds a lightcone_sky result; give angle_unit"):
         otswap.io.read_displacement_complete(path)
     with pytest.raises(otswap.Error, match="angle_unit"):
         otswap.io.read_displacement_complete(path, angle_unit="degrees")
@@ -3084,7 +3084,7 @@ def test_read_displacement_mean_round_trip(tmp_path, table, lightcone, name):
     assert off.mps_profile is None and off.distances is None and off.angle_unit == "rad"
     with pytest.raises(otswap.Error, match="lightcone_tables"):
         otswap.io.write_displacement_mean(path, r, lightcone_tables="yes")
-    with pytest.raises(TypeError):
+    with pytest.raises(otswap.Error, match="holds a lightcone_sky result; give angle_unit"):
         otswap.io.read_displacement_mean(path)
 
     otswap.io.write_displacement_mean(path, back)
@@ -3099,7 +3099,7 @@ def test_read_displacement_mean_box_and_v021(tmp_path, ext):
                                      config=otswap.Config(n_realizations=2, seed=1, verbosity="silent"))
     path = tmp_path / ("mean" + ext)
     otswap.io.write_displacement_mean(path, limited)
-    back = otswap.io.read_displacement_mean(path, angle_unit="rad")
+    back = otswap.io.read_displacement_mean(path)
     assert back.geometry == "box" and back.n_realizations_mean == 2 and back.angle_unit is None
     assert np.array_equal(back.outside_box, limited.outside_box) and back.outside_box.any()
     assert repr(back.box) == repr(limited.box) and back.mps == limited.mps
@@ -3108,7 +3108,7 @@ def test_read_displacement_mean_box_and_v021(tmp_path, ext):
     old = otswap.io.read_displacement_mean(os.path.join(DATA, "v0.2.1_mean_lightcone" + ext), angle_unit="deg")
     assert old.n_objects == 500 and old.n_realizations_mean == 2 and old.mps_profile is None
     assert old.ids[0] == 1000 and old.ids[-1] == 1000 + 3 * 499 and old.lagrangian_sky is not None
-    box = otswap.io.read_displacement_mean(os.path.join(DATA, "v0.2.1_mean_box" + ext), angle_unit="deg")
+    box = otswap.io.read_displacement_mean(os.path.join(DATA, "v0.2.1_mean_box" + ext))
     assert box.geometry == "box" and box.n_objects == 500 and box.config.seed == 2026
 
 
@@ -3129,6 +3129,34 @@ def test_read_displacement_mean_errors(tmp_path, table, lightcone):
     (tmp_path / "run.distances.dat").unlink()
     with pytest.raises(otswap.Error, match="DISTPART = 1, and .*run.distances.dat does not exist"):
         otswap.io.read_displacement_mean(path, angle_unit="deg")
+
+
+# Both readers: a box file takes no angle_unit, a lightcone file of either
+# geometry requires one.
+@pytest.mark.parametrize("ext", [".dat", ".fits"])
+@pytest.mark.parametrize("reader", ["read_displacement_complete", "read_displacement_mean"])
+def test_readers_angle_unit_rule(tmp_path, table, lightcone, ext, reader):
+    read = getattr(otswap.io, reader)
+    write = getattr(otswap.io, reader.replace("read", "write"))
+    config = otswap.Config(n_realizations=2, seed=5, verbosity="silent")
+    box = otswap.reconstruct_box(box_catalogue(), box=LIMITS, config=config)
+    path = str(tmp_path / ("box" + ext))
+    write(path, box)
+    assert read(path).geometry == "box"
+    for unit in ("deg", "rad"):
+        with pytest.raises(otswap.Error, match="holds a box result, which has no angles; give no angle_unit"):
+            read(path, angle_unit=unit)
+    sky = lightcone_result(table, lightcone, n_bins=2, config=config)
+    cart = lightcone_result(table, lightcone, n_bins=2, config=config,
+                            tracers=otswap.to_cartesian(lightcone[0], table, angle_unit="deg"),
+                            randoms=otswap.to_cartesian(lightcone[1], table, angle_unit="deg"))
+    for result, name in ((sky, "lightcone_sky"), (cart, "lightcone_cartesian")):
+        path = str(tmp_path / (name + ext))
+        write(path, result)
+        with pytest.raises(otswap.Error, match=f"holds a {name} result; give angle_unit"):
+            read(path)
+        assert read(path, angle_unit="deg").angle_unit == "deg"
+        assert read(path, angle_unit="rad").angle_unit == "rad"
 
 
 # column_names gives the names read finds: each reads, another is refused.

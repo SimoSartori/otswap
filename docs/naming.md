@@ -122,7 +122,7 @@ catalogue, when one corrected position falls outside the distance table.
 | `io::writeParts`, `readPart`, `hasPart`, `twinFile` | `io.write_parts`, `read_part`, `has_part`, `twin_file` | `extname`, `twin` keyword-only |
 | `io::readBiasTable` | `io.read_bias_table` | |
 | `io::writeDisplacementMean`, `writeDisplacementComplete`, `writeRealSpaceCatalog`, `writeMpsProfile` | `io.write_displacement_mean`, `write_displacement_complete`, `write_real_space_catalog`, `write_mps_profile` | |
-| `io::readDisplacementMean`, `readDisplacementComplete` | `io.read_displacement_mean`, `read_displacement_complete` | `angle_unit=` required |
+| `io::readDisplacementMean`, `readDisplacementComplete` | `io.read_displacement_mean`, `read_displacement_complete` | `angle_unit=` required for a lightcone file, refused for a box file |
 | `lightconeTables` of `writeDisplacementMean`, `writeDisplacementComplete` | `lightcone_tables` | keyword-only |
 | `io::DisplacementGroup`, `io::CatalogGroup` | strings | `TracerSky` is `"tracer_sky"` |
 

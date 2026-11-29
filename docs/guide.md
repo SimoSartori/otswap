@@ -37,7 +37,8 @@ lightcone on the sky and a lightcone in Cartesian coordinates.
 - In C++ angles are in radians; {cpp:func}`otswap::skyToRadians` and
   {cpp:func}`otswap::skyToDegrees` convert a sky array. In Python every
   function that takes or returns angles has a required `angle_unit`, `"deg"`
-  or `"rad"`.
+  or `"rad"`; the file readers take it only for a lightcone file, since a box
+  file has no angles.
 - Right ascensions that otswap computes come back folded into [0, 2π), or
   [0, 360) degrees.
 - In Python a coordinate array has shape (N, 3) and is converted to float64;

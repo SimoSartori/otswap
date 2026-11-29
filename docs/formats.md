@@ -130,8 +130,9 @@ file of otswap 0.1 is refused; a complete file of otswap 0.1 is read, its
 reader of their own: {cpp:func}`otswap::io::read` reads their columns by
 name.
 
-Angles in the files are in degrees. The Python readers take a required
-`angle_unit`, the unit of the sky arrays of the `Result` they return.
+Angles in the files are in degrees. The Python readers take
+`angle_unit`, the unit of the sky arrays of the `Result` they return: required
+for a lightcone file, refused for a box file, which has no angles.
 
 A periodic box and a lightcone given in Cartesian coordinates are written in
 the same files, with what tells them apart: the keyword `PERIODIC` and the
