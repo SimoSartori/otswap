@@ -90,7 +90,7 @@ namespace {
   /// otherwise, so that the files of a sky or box result are unchanged.
   bool has_distance_cut (const otswap::Result& r)
   {
-    if (r.geometry != otswap::Geometry::Lightcone) return false;
+    if (r.geometry == otswap::Geometry::Box) return false;
     return !r.mpsProfile.distance.empty() ||
            std::any_of(r.outsideDistanceCut.begin(), r.outsideDistanceCut.end(),
                        [] (const std::uint8_t f) { return f != 0; });
@@ -152,18 +152,13 @@ namespace {
                           " entries where " + std::to_string(expected) + " are expected");
   }
 
-  const char* geometry_name (const otswap::Geometry g)
-  {
-    return g == otswap::Geometry::Box ? "box" : "lightcone";
-  }
-
   /// The keywords every product starts with.
   std::vector<Keyword> common (const std::string& product, const otswap::Geometry geometry,
                                const std::size_t nObjects)
   {
     return {{"PRODUCT", product, "what the file holds"},
             {"OTSWAPV", OTSWAP_VERSION, "otswap version"},
-            {"GEOMETRY", geometry_name(geometry), "geometry of the reconstruction"},
+            {"GEOMETRY", otswap::internal::geometry_name(geometry), "geometry of the reconstruction"},
             {"NOBJECTS", integer(nObjects), "number of input objects"}};
   }
 
@@ -376,7 +371,7 @@ namespace {
                                                             std::vector<Keyword>& keywords)
   {
     using otswap::internal::TablePart;
-    const bool lightcone = result.geometry == otswap::Geometry::Lightcone;
+    const bool lightcone = result.geometry != otswap::Geometry::Box;
     const otswap::MpsProfile& profile = result.mpsProfile;
     const bool inDistance = !profile.distance.empty();
     const std::vector<double>& centres = inDistance ? profile.distance : profile.redshift;
@@ -622,9 +617,12 @@ namespace {
   {
     using namespace otswap;
     const std::string geometry = h.text("GEOMETRY");
-    if (geometry != "box" && geometry != "lightcone")
-      h.fail("its GEOMETRY is '" + geometry + "', neither box nor lightcone");
-    r.geometry = geometry == "box" ? Geometry::Box : Geometry::Lightcone;
+    if (geometry != "box" && geometry != "lightcone" && geometry != "lightcone_sky" &&
+        geometry != "lightcone_cartesian")
+      h.fail("its GEOMETRY is '" + geometry + "', not box, lightcone_sky or lightcone_cartesian");
+    r.geometry = geometry == "box" ? Geometry::Box
+                 : geometry == "lightcone_cartesian" ? Geometry::LightconeCartesian
+                                                     : Geometry::LightconeSky;
 
     constexpr std::uint64_t kUnsigned = std::numeric_limits<unsigned>::max();
     constexpr std::uint64_t kSize = std::numeric_limits<std::size_t>::max();
@@ -738,7 +736,7 @@ namespace {
                              const std::string& product)
   {
     const bool profile = h.one("MPSPART"), distances = h.one("DISTPART");
-    if (r.geometry != otswap::Geometry::Lightcone && (profile || distances))
+    if (r.geometry == otswap::Geometry::Box && (profile || distances))
       h.fail(std::string("it declares ") + (profile ? "MPSPART" : "DISTPART") + " = 1 in a box file; only a "
              "lightcone has an mps profile and a distance table");
     if (profile) r.mpsProfile = read_profile(h, file, product);
@@ -758,7 +756,7 @@ void otswap::io::writeDisplacementMean (const std::string& file, const Result& r
   using G = DisplacementGroup;
   static const char* const names[] = {"Id", "TracerSky", "LagrangianSky", "Tracer", "Lagrangian",
                                       "Displacement", "ValidRealizations", "Selection", "OutsideBox"};
-  const bool lightcone = result.geometry == Geometry::Lightcone;
+  const bool lightcone = result.geometry != Geometry::Box;
   std::vector<G> chosen = groups;
   if (chosen.empty() && lightcone)
     chosen = {G::TracerSky, G::LagrangianSky, G::Tracer, G::Lagrangian, G::Displacement,
@@ -861,7 +859,7 @@ void otswap::io::writeDisplacementComplete (const std::string& file, const Resul
 {
   const std::size_t n = result.nObjects;
   const std::size_t rows = (std::size_t)result.nRealizations * n;
-  const bool lightcone = result.geometry == Geometry::Lightcone;
+  const bool lightcone = result.geometry != Geometry::Box;
   check_result(result);
   check_size(result.tracers.size(), 3 * n, "tracers");
   if (lightcone) check_size(result.tracersSky.size(), 3 * n, "tracersSky");
@@ -939,7 +937,7 @@ otswap::Result otswap::io::readDisplacementComplete (const std::string& file)
 
   Result r;
   read_result_keywords(h, r);
-  const bool lightcone = r.geometry == Geometry::Lightcone;
+  const bool lightcone = r.geometry != Geometry::Box;
   const bool sky = lightcone && !v010;
   const std::size_t n = r.nObjects;
   const unsigned nRec = r.nRealizations;
@@ -1031,7 +1029,7 @@ otswap::Result otswap::io::readDisplacementMean (const std::string& file)
 
   Result r;
   read_result_keywords(h, r);
-  const bool lightcone = r.geometry == Geometry::Lightcone;
+  const bool lightcone = r.geometry != Geometry::Box;
   const std::size_t n = r.nObjects;
   if (!h.find("NRECMEAN")) r.nRealizationsMean = r.nRealizations;
   r.nRealizations = 1;
@@ -1166,7 +1164,7 @@ void otswap::io::writeRealSpaceCatalog (const std::string& file, const RealSpace
   using G = CatalogGroup;
   static const char* const names[] = {"Id", "Sky", "Cartesian", "ValidRealizations", "Neighbours",
                                       "Shift", "Status"};
-  const bool lightcone = catalog.geometry == Geometry::Lightcone;
+  const bool lightcone = catalog.geometry != Geometry::Box;
   std::vector<G> chosen = groups;
   if (chosen.empty()) {
     chosen = lightcone ? std::vector<G>{G::Sky, G::Cartesian, G::ValidRealizations, G::Neighbours, G::Status}

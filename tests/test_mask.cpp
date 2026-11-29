@@ -199,7 +199,7 @@ namespace {
   Result result_of (const std::vector<double>& eulerian, const std::vector<double>& lagrangian)
   {
     Result r;
-    r.geometry = Geometry::Lightcone;
+    r.geometry = Geometry::LightconeSky;
     r.nObjects = eulerian.size() / 3;
     r.nRealizations = 1;
     r.tracers = eulerian;
@@ -1253,16 +1253,32 @@ int main ()
           "and a second filter at limit 1 rejects both, counted against the same total");
   }
 
+  group("rejectMaskCrossings accepts both lightcone geometries and refuses a box");
+  {
+    const Mask mask(file);
+    std::vector<double> e, l;
+    add_arc(e, l, 1.0, 0.8, 1.0, 0.9);
+    Result sky = result_of(e, l);
+    Result cart = sky;
+    cart.geometry = Geometry::LightconeCartesian;
+    Result box = sky;
+    box.geometry = Geometry::Box;
+    rejectMaskCrossings(sky, mask);
+    rejectMaskCrossings(cart, mask);
+    check(sky.valid == cart.valid, "the same decision for a sky and a Cartesian result");
+    check_throws([&] { rejectMaskCrossings(box, mask); }, "a box result raises");
+  }
+
   group("a malformed or already filtered result is refused");
   {
     const Mask mask(file);
 
     Result empty;
-    empty.geometry = Geometry::Lightcone;
+    empty.geometry = Geometry::LightconeSky;
     check_throws([&] { rejectMaskCrossings(empty, mask); }, "an empty result raises");
 
     Result ragged;
-    ragged.geometry = Geometry::Lightcone;
+    ragged.geometry = Geometry::LightconeSky;
     ragged.nObjects = 2;
     ragged.nRealizations = 1;
     ragged.displacement.resize(3);

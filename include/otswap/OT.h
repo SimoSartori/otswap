@@ -370,8 +370,9 @@ namespace otswap {
 
   /// The geometry a Result was reconstructed in.
   enum class Geometry {
-    Box,       ///< reconstructBox
-    Lightcone  ///< reconstructLightcone
+    Box = 0,              ///< reconstructBox
+    LightconeSky = 1,     ///< reconstructLightcone with right ascension, declination and redshift
+    LightconeCartesian = 2///< reconstructLightcone with Cartesian positions
   };
 
   /**

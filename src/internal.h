@@ -97,6 +97,9 @@ namespace otswap {
     /// value appears twice. Any 64-bit value is accepted.
     void check_ids (const std::vector<std::int64_t>& ids, std::size_t nObjects);
 
+    /// The GEOMETRY value of a file, and the string of Python's geometry.
+    const char* geometry_name (Geometry g);
+
     /// True when tracer @p i of @p result took no part in the
     /// reconstruction: flagged in outsideRedshiftCut, outsideDistanceCut,
     /// outsideMask or outsideBox. The flags must have passed check_flags.

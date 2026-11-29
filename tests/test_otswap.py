@@ -513,6 +513,37 @@ def test_distance_cut_class():
         cut.max = None
 
 
+def test_geometry_of_each_path(table, lightcone, tmp_path):
+    """The sky path gives lightcone_sky, the Cartesian path lightcone_cartesian, a box box; the
+    catalogue and a file written and read back keep it; an old 'lightcone' is read as sky."""
+    tracers_sky, randoms_sky = lightcone
+    tracers = otswap.to_cartesian(tracers_sky, table, angle_unit="deg")
+    randoms = otswap.to_cartesian(randoms_sky, table, angle_unit="deg")
+    quiet = otswap.Config(n_realizations=2, seed=5, verbosity="silent")
+    sky = lightcone_result(table, lightcone, n_bins=2, config=quiet)
+    cart = lightcone_result(table, lightcone, tracers=tracers, randoms=randoms, n_bins=2, config=quiet)
+    assert sky.geometry == "lightcone_sky" and cart.geometry == "lightcone_cartesian"
+    bias = otswap.BiasTable([0.0, 1.0], [1.5, 1.5])
+    correction = otswap.CorrectionConfig(verbosity="silent")
+    assert otswap.real_space_lightcone(sky, distances=table, bias=bias, sigma=10.0,
+                                       correction=correction).geometry == "lightcone_sky"
+    assert otswap.real_space_lightcone(cart, distances=table, bias=bias, sigma=10.0,
+                                       correction=correction).geometry == "lightcone_cartesian"
+    for name, result in (("sky", sky), ("cart", cart)):
+        for ext in (".dat", ".fits"):
+            path = str(tmp_path / f"{name}{ext}")
+            otswap.io.write_displacement_complete(path, result)
+            back = otswap.io.read_displacement_complete(path, angle_unit="deg")
+            assert back.geometry == result.geometry
+    old = tmp_path / "old.dat"
+    otswap.io.write_displacement_mean(str(old), sky)
+    old.write_text(old.read_text().replace("GEOMETRY = lightcone_sky", "GEOMETRY = lightcone"))
+    assert otswap.io.read_displacement_mean(str(old), angle_unit="deg").geometry == "lightcone_sky"
+    old.write_text(old.read_text().replace("GEOMETRY = lightcone", "GEOMETRY = sphere"))
+    with pytest.raises(otswap.Error, match="not box, lightcone_sky or lightcone_cartesian"):
+        otswap.io.read_displacement_mean(str(old), angle_unit="deg")
+
+
 def test_from_arrays_outside_distance_cut(table, lightcone):
     tracers_sky, randoms_sky = lightcone
     tracers = otswap.to_cartesian(tracers_sky, table, angle_unit="deg")
@@ -2617,7 +2648,7 @@ def test_result_fields_lightcone(table, lightcone, unit):
                                      distances=table, angle_unit=unit,
                                      redshift_cut=(0.35, 0.55),
                                      config=otswap.Config(n_realizations=2, seed=5, verbosity="silent"))
-    assert r.geometry == "lightcone" and r.angle_unit == unit and r.mps is None
+    assert r.geometry == "lightcone_sky" and r.angle_unit == unit and r.mps is None
     assert r.config == otswap.Config(n_realizations=2, seed=5, verbosity="silent")
     distances = r.distances
     assert isinstance(distances, otswap.DistanceTable) and distances is not r.distances
@@ -2670,7 +2701,7 @@ def test_result_from_arrays(table, lightcone, sieve_mask):
                  "displacement", "valid", "tracers", "outside_redshift_cut",
                  "outside_mask"):
         assert same_bytes(getattr(rebuilt, name), getattr(r, name)), name
-    assert rebuilt.geometry == "lightcone" and rebuilt.config == r.config and rebuilt.angle_unit == "deg"
+    assert rebuilt.geometry == "lightcone_sky" and rebuilt.config == r.config and rebuilt.angle_unit == "deg"
     assert same_bytes(rebuilt.distances.distance, table.distance)
     assert rebuilt.n_realizations == 2 and rebuilt.n_objects == 1600 and rebuilt.mps_profile is None
 
@@ -2739,7 +2770,7 @@ def test_catalogue_stores_shift_factor_and_valid_realizations(table, lightcone):
                                         correction=otswap.CorrectionConfig(verbosity="silent"))
         factor = otswap.rsd_factor(tracers_sky[:, 2], table, bias=bias)
     out = r.outside_redshift_cut
-    assert c.geometry == "lightcone" and c.elapsed_seconds >= 0
+    assert c.geometry == "lightcone_sky" and c.elapsed_seconds >= 0
     assert same_bytes(c.valid_realizations, r.valid_realizations)
     assert np.isnan(c.factor[out]).all() and same_bytes(c.factor[~out], factor[~out])
     moved = ~np.isnan(c.sky[:, 2])
@@ -2976,7 +3007,7 @@ def test_read_displacement_complete_v010(ext):
     t = box.tracers
     assert repr(box.box) == repr(otswap.BoxLimits(t.min(axis=0), t.max(axis=0)))
     lc = otswap.io.read_displacement_complete(os.path.join(DATA, "v0.1.0_lightcone" + ext), angle_unit="deg")
-    assert lc.geometry == "lightcone" and lc.tracers_sky is None and lc.lagrangian_sky is None
+    assert lc.geometry == "lightcone_sky" and lc.tracers_sky is None and lc.lagrangian_sky is None
     assert lc.mps_profile is None and lc.filtered_nside == 16 and lc.selection.redshift_cut == otswap.RedshiftCut(0.25, 0.65)
     assert lc.outside_mask.any() and lc.outside_redshift_cut.any() and lc.selection.tracers == 0
 
@@ -3028,7 +3059,7 @@ def test_read_displacement_mean_round_trip(tmp_path, table, lightcone, name):
     otswap.io.write_displacement_mean(path, r)
     back = otswap.io.read_displacement_mean(path, angle_unit="deg")
     assert back.n_realizations == 1 and back.config.n_realizations == 1 and back.n_realizations_mean == 2
-    assert r.n_realizations_mean == 1 and back.angle_unit == "deg" and back.geometry == "lightcone"
+    assert r.n_realizations_mean == 1 and back.angle_unit == "deg" and back.geometry == "lightcone_sky"
     assert np.array_equal(back.ids, r.ids) and np.array_equal(back.valid_realizations, r.valid_realizations)
     assert np.array_equal(back.valid[0], r.valid_realizations > 0)
     for field in ("outside_redshift_cut", "outside_mask"):

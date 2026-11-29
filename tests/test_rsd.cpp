@@ -135,7 +135,7 @@ namespace {
                          const std::vector<double>& sky, const DistanceTable& table)
   {
     Result r = box_with(mean, valid, toCartesian(sky, table));
-    r.geometry = Geometry::Lightcone;
+    r.geometry = Geometry::LightconeSky;
     r.tracersSky = sky;
     return r;
   }
@@ -521,6 +521,28 @@ int main ()
     const RealSpaceCatalog cb = realSpaceBox(box, 2, 0.5, table, 1.5, 0.);
     check(cb.cartesian[2] < 10. && cb.cartesian[0] == 10. && cb.sky.empty(),
           "the box coordinate follows the displacement's sign; no sky in a box");
+  }
+
+  group("geometry: both lightcone geometries are corrected and carried to the catalogue, a box is refused by "
+        "realSpaceLightcone, both lightcones by realSpaceBox");
+  {
+    const DistanceTable table = linear_table(1.5, 0.8);
+    const std::vector<double> sky {0.3, 0.2, 0.5};
+    double x, y, z;
+    internal::to_cartesian(0.3, 0.2, 1., x, y, z);
+    const BiasTable bias {{0., 1.5}, {1.5, 1.5}};
+    const Result sk = lightcone_with({5. * x, 5. * y, 5. * z}, {1}, sky, table);
+    Result cart = sk;
+    cart.geometry = Geometry::LightconeCartesian;
+    const RealSpaceCatalog a = realSpaceLightcone(sk, table, bias, 0.);
+    const RealSpaceCatalog b = realSpaceLightcone(cart, table, bias, 0.);
+    check(a.geometry == Geometry::LightconeSky && b.geometry == Geometry::LightconeCartesian &&
+          same_bits(a.sky, b.sky) && same_bits(a.cartesian, b.cartesian),
+          "the catalogue takes the geometry of the result, and the correction is the same");
+    const Result box = box_with({0., 0., -2.}, {1}, {10., 10., 10.});
+    check_throws([&] { realSpaceLightcone(box, table, bias, 0.); }, "realSpaceLightcone refuses a box");
+    check_throws([&] { realSpaceBox(sk, 2, 0.5, table, 1.5, 0.); }, "realSpaceBox refuses a sky lightcone");
+    check_throws([&] { realSpaceBox(cart, 2, 0.5, table, 1.5, 0.); }, "realSpaceBox refuses a Cartesian lightcone");
   }
 
   group("box and lightcone agree on an equivalent setup: a small patch far along the x axis");
@@ -1611,7 +1633,7 @@ int main ()
     group("the lightcone Result: geometry, the configuration and its seed, the tracers, the profile, "
           "the distance table, the time");
     const std::vector<double> converted = toCartesian(sky, table);
-    check(masked.geometry == Geometry::Lightcone && box.geometry == Geometry::Box, "the geometry");
+    check(masked.geometry == Geometry::LightconeSky && box.geometry == Geometry::Box, "the geometry");
     check(masked.config.seed == 11 && masked.config.nRealizations == 2 &&
           masked.config.rejectCrossings && plain.config.rejectCrossings == false,
           "the configuration of the call");
@@ -1639,7 +1661,7 @@ int main ()
     Result rebuilt;
     rebuilt.nObjects = masked.nObjects;
     rebuilt.nRealizations = masked.nRealizations;
-    rebuilt.geometry = Geometry::Lightcone;
+    rebuilt.geometry = Geometry::LightconeSky;
     rebuilt.displacement = masked.displacement;
     rebuilt.valid = masked.valid;
     rebuilt.tracers = masked.tracers;
@@ -1692,7 +1714,7 @@ int main ()
       }
       check(factorRight, "factor: rsdFactor at the redshift of each tracer kept, NaN for the others");
       check(shiftRight && someShift, "shift: the comoving distance moved, NaN where nothing moved");
-      check(c.validRealizations == plain.validRealizations && c.geometry == Geometry::Lightcone &&
+      check(c.validRealizations == plain.validRealizations && c.geometry == Geometry::LightconeSky &&
             c.elapsedSeconds > 0., "validRealizations copied, the geometry, the time");
       check(c.shift.size() == n && c.factor.size() == n, "one entry per tracer");
       std::vector<double> shifts = c.shift;

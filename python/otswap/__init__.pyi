@@ -362,7 +362,7 @@ class Result:
         always at most ``n_realizations`` x ``n_realizations_mean``."""
 
     @property
-    def geometry(self) -> Literal["box", "lightcone"]: ...
+    def geometry(self) -> Literal["box", "lightcone_sky", "lightcone_cartesian"]: ...
 
     @property
     def angle_unit(self) -> Optional[AngleUnit]:
@@ -1509,7 +1509,7 @@ class RealSpaceCatalog:
     def n_objects(self) -> int: ...
 
     @property
-    def geometry(self) -> Literal["box", "lightcone"]: ...
+    def geometry(self) -> Literal["box", "lightcone_sky", "lightcone_cartesian"]: ...
 
     @property
     def ids(self) -> NDArray[np.int64]:

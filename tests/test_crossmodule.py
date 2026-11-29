@@ -199,7 +199,7 @@ def test_otswap_results_read_by_cpp(box_result, lc_result, sky):
 
     before = lc_result.tracers_sky.copy()
     fields = cross.result_fields(lc_result)
-    assert (fields["geometry"], fields["n_objects"], fields["has_distances"]) == ("lightcone", 1200, True)
+    assert (fields["geometry"], fields["n_objects"], fields["has_distances"]) == ("lightcone_sky", 1200, True)
     # C++ sees radians, converted from the degrees of the call
     expected = (*np.deg2rad(sky[0][0, :2]), sky[0][0, 2])
     assert fields["first_tracers_sky"] == expected
@@ -226,7 +226,7 @@ def test_cpp_box_result_used_by_otswap(tmp_path, table):
 def test_cpp_lightcone_result_used_by_otswap():
     result = cross.small_lightcone_result()
     fields = cross.result_fields(result)
-    assert result.angle_unit == "rad" and result.geometry == "lightcone"
+    assert result.angle_unit == "rad" and result.geometry == "lightcone_sky"
     assert result not in otswap._otswap._result_state
     sky = result.tracers_sky
     assert sky.shape == (1200, 3) and not sky.flags.writeable
@@ -254,7 +254,7 @@ def test_otswap_catalogues_read_by_cpp(box_result, lc_result, table, bias):
                                           correction=QUIET_CORRECTION)
     assert catalog.angle_unit == "deg"
     fields = cross.catalog_fields(catalog)
-    assert fields["geometry"] == "lightcone" and sum(fields["status_counts"]) == 1200
+    assert fields["geometry"] == "lightcone_sky" and sum(fields["status_counts"]) == 1200
     # C++ sees radians, the catalogue returns degrees
     first = np.array(fields["first_sky"])
     np.testing.assert_allclose(np.concatenate([np.rad2deg(first[:2]), first[2:]]), catalog.sky[0],
@@ -269,7 +269,7 @@ def test_cpp_catalogues_read_by_otswap():
 
     catalog = cross.small_lightcone_catalog()
     fields = cross.catalog_fields(catalog)
-    assert catalog.geometry == "lightcone" and catalog.angle_unit == "rad"
+    assert catalog.geometry == "lightcone_sky" and catalog.angle_unit == "rad"
     assert catalog not in otswap._otswap._catalog_state
     assert same_bytes(catalog.sky[0], np.array(fields["first_sky"]))
     assert catalog.sky.shape == (1200, 3) and not catalog.sky.flags.writeable

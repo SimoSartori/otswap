@@ -446,7 +446,7 @@ int main ()
           "the lightcone: " + names_of(file));
     const std::string text = text_of(file);
     check(text.find("## PRODUCT = displacements / what the file holds\n## OTSWAPV = 0.4.0 / otswap version\n"
-                    "## GEOMETRY = lightcone / geometry of the reconstruction\n"
+                    "## GEOMETRY = lightcone_sky / geometry of the reconstruction\n"
                     "## NOBJECTS = 900 / number of input objects\n## NREC = 3 / realizations\n"
                     "## SEED = 4321 / seed of the random streams\n") == 0,
           "the first keywords: " + text.substr(0, 400));
@@ -555,7 +555,7 @@ int main ()
       Result back;
       back.nObjects = n;
       back.nRealizations = 3;
-      back.geometry = Geometry::Lightcone;
+      back.geometry = Geometry::LightconeSky;
       back.distances = std::make_shared<const DistanceTable>(table);
       back.tracers.resize(3 * n);
       back.displacement.resize(9 * n);
@@ -1539,6 +1539,49 @@ int main ()
         remove_with_twins(fresh);
       }
     }
+  }
+
+  group("GEOMETRY: box, lightcone_sky and lightcone_cartesian are written and read back in both formats and by "
+        "both readers; lightcone is read as lightcone_sky; another value is refused");
+  {
+    Result cart = lc;
+    cart.geometry = Geometry::LightconeCartesian;
+    Result sky = lc;
+    sky.geometry = Geometry::LightconeSky;
+    for (const std::string ext : {".dat", ".fits"})
+      for (const bool complete : {false, true})
+        for (const Result* r : {&sky, &cart}) {
+          const std::string file = temporary(std::string("geometry") + (complete ? "_c" : "_m") + ext);
+          remove_with_twins(file);
+          if (complete) io::writeDisplacementComplete(file, *r);
+          else io::writeDisplacementMean(file, *r);
+          const std::string want = r->geometry == Geometry::LightconeSky ? "lightcone_sky" : "lightcone_cartesian";
+          const Result back = complete ? io::readDisplacementComplete(file) : io::readDisplacementMean(file);
+          check(back.geometry == r->geometry, ext + (complete ? ", complete" : ", mean") + ": " + want + " read back");
+          remove_with_twins(file);
+        }
+    const std::string dat = temporary("geometry_text.dat");
+    remove_with_twins(dat);
+    io::writeDisplacementMean(dat, sky);
+    const std::string text = text_of(dat);
+    check(text.find("## GEOMETRY = lightcone_sky / geometry of the reconstruction\n") != std::string::npos,
+          "the keyword holds lightcone_sky");
+    for (const std::pair<const char*, const char*>& v : {std::pair<const char*, const char*>{"lightcone", "lightcone_sky"},
+                                                      {"sphere", ""}}) {
+      std::string edited = text;
+      const std::size_t at = edited.find("lightcone_sky /");
+      edited.replace(at, 13, v.first);
+      const std::string& file = dat;
+      { std::ofstream out(file); out << edited; }
+      if (std::string(v.second).empty()) {
+        std::string message;
+        try { io::readDisplacementMean(file); } catch (const Error& e) { message = e.what(); }
+        check(message.find("not box, lightcone_sky or lightcone_cartesian") != std::string::npos,
+              "an unknown GEOMETRY is refused, naming the three: " + message);
+      }
+      else check(io::readDisplacementMean(file).geometry == Geometry::LightconeSky, "lightcone is read as lightcone_sky");
+    }
+    remove_with_twins(dat);
   }
 
   group("nRealizationsMean: NRECMEAN with NREC = 1, read back by both readers; the writers' consistency checks");

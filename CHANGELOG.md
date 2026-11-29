@@ -10,6 +10,15 @@
   is the CMake package of meshsearch's Python wheel (a target built in the
   project) and `OTSWAP_INSTALL` is ON, as the install could not export it.
   `OTSWAP_INSTALL=OFF` and wheel builds are unaffected.
+- **Breaking (C++, Python modules sharing the types):** `Geometry::Lightcone` is
+  replaced by `Geometry::LightconeSky` (the sky reconstruction) and
+  `Geometry::LightconeCartesian` (the Cartesian one); a module or program built
+  against 0.4 must be rebuilt.
+- **Breaking (Python):** `Result.geometry` and `RealSpaceCatalog.geometry` return
+  `"lightcone_sky"` or `"lightcone_cartesian"`, no longer `"lightcone"`.
+- **Breaking (files):** the `GEOMETRY` keyword holds `box`, `lightcone_sky` or
+  `lightcone_cartesian`; files with `lightcone` are read as `lightcone_sky`.
+  Columns and other keywords are unchanged.
 
 ### Build and documentation
 
