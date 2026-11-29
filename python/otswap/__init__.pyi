@@ -319,7 +319,8 @@ class Result:
             redshift from ``distances`` when given, NaN otherwise and where a
             distance falls outside the table.
         angle_unit : {"deg", "rad"}, optional
-            For a lightcone result.
+            Required for either lightcone, refused for a box; the unit of
+            ``tracers_sky`` and of the sky arrays of the result.
         distances : DistanceTable, optional
             The table of the reconstruction, from which ``lagrangian_sky`` is
             computed. For ``"lightcone_cartesian"`` without it, the redshifts
@@ -337,8 +338,8 @@ class Result:
             defaults with the arrays' ``n_realizations``.
         periodic : bool, optional
             Whether the result is that of a periodic box (``reconstruct_box``
-            with ``periodic``); requires ``box`` and raises with
-            ``tracers_sky``. The displacements must already be minimum-image,
+            with ``periodic``); requires ``box``; for a box result only. The
+            displacements must already be minimum-image,
             in [-L/2, L/2) on each axis; ``lagrangian`` is wrapped into the
             box.
         box : BoxLimits or ((x0, y0, z0), (x1, y1, z1)), optional
@@ -375,7 +376,12 @@ class Result:
         always at most ``n_realizations`` x ``n_realizations_mean``."""
 
     @property
-    def geometry(self) -> Literal["box", "lightcone_sky", "lightcone_cartesian"]: ...
+    def geometry(self) -> Literal["box", "lightcone_sky", "lightcone_cartesian"]:
+        """``"box"`` for ``reconstruct_box``; ``"lightcone_sky"`` for
+        ``reconstruct_lightcone``; ``"lightcone_cartesian"`` for
+        ``reconstruct_lightcone_cartesian``. For a result read from a file,
+        the file's, a file of otswap 0.4 or earlier reading as
+        ``"lightcone_sky"``; for ``from_arrays``, the ``geometry`` given."""
 
     @property
     def angle_unit(self) -> Optional[AngleUnit]:
@@ -1522,7 +1528,8 @@ class RealSpaceCatalog:
     def n_objects(self) -> int: ...
 
     @property
-    def geometry(self) -> Literal["box", "lightcone_sky", "lightcone_cartesian"]: ...
+    def geometry(self) -> Literal["box", "lightcone_sky", "lightcone_cartesian"]:
+        """The geometry of the result corrected."""
 
     @property
     def ids(self) -> NDArray[np.int64]:

@@ -365,9 +365,9 @@ def write_displacement_mean(
     - ``"displacement"``: displX, displY, displZ, ``Result.mean_displacement``;
     - ``"valid_realizations"``: nValidRec;
     - ``"selection"``: outsideRedshiftCut, outsideMask (0 or 1), and
-      outsideDistanceCut for every result of
-      ``reconstruct_lightcone_cartesian``, with or without a cut, or one that
-      flags a tracer in ``outside_distance_cut``; lightcone only;
+      outsideDistanceCut for every ``lightcone_cartesian`` result, with or
+      without a cut, or one that flags a tracer in ``outside_distance_cut``;
+      lightcone only;
     - ``"outside_box"``: outsideBox (0 or 1), ``Result.outside_box``; box
       only, all 0 in a periodic box.
 
@@ -419,8 +419,9 @@ def write_displacement_mean(
     FITS, the twin files .mps and .distances in ASCII), each with its own
     PRODUCT, mean displacements mps profile and mean displacements distance
     table. Each is written when ``lightcone_tables`` is true and the result is
-    a lightcone that holds it; a result made by ``Result.from_arrays`` holds a
-    table but no profile. The file then carries both, and
+    a lightcone that holds it; a result made by ``Result.from_arrays`` holds
+    no profile, and a table only when given ``distances``. The file then
+    carries both, and
     ``read_displacement_mean`` returns them.
     """
 
@@ -442,8 +443,8 @@ def write_displacement_complete(
     tracX..tracZ (``Result.tracers``); displX..displZ
     (``Result.displacement``); valid; outsideRedshiftCut, outsideMask,
     outsideBox (0 or 1, in both geometries); outsideDistanceCut (0 or 1)
-    last, for every result of ``reconstruct_lightcone_cartesian`` or one
-    that flags a tracer in ``outside_distance_cut``, absent otherwise. The
+    last, for every ``lightcone_cartesian`` result, with or without a cut,
+    or one that flags a tracer in ``outside_distance_cut``, absent otherwise. The
     columns of the tracer, id and flags are repeated in every realization.
 
     Parameters
@@ -508,7 +509,8 @@ def write_displacement_complete(
     replaces a ``write_mps_profile`` file of that name, and is replaced by it
     when that is written later. Each is written when ``lightcone_tables`` is
     true and the result is a lightcone that holds it; a result made by
-    ``Result.from_arrays`` holds a table but no profile, and one of
+    ``Result.from_arrays`` holds no profile, and a table only when given
+    ``distances``, and one of
     ``reconstruct_lightcone_cartesian`` without ``distances`` a profile but
     no table, so DISTANCE is then absent.
     """
@@ -607,7 +609,8 @@ def read_displacement_mean(file: Path, *, angle_unit: Optional[AngleUnit] = None
     a lightcone, ``lagrangian_distance`` is always computed from
     ``lagrangian``, and ``lagrangian_sky`` is computed from it as
     ``recompute_means`` does: with the distance table, with NaN redshifts for
-    a profile in distance, and None with neither. The mps
+    a profile in distance or a ``lightcone_cartesian`` file, and None for a
+    ``lightcone_sky`` file with neither. The mps
     profile and the distance table are read when the file declares them
     (MPSPART, DISTPART), from the extensions or twin files of
     ``write_displacement_mean``; a file of otswap 0.2 has neither.

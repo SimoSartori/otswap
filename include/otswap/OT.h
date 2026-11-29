@@ -582,9 +582,10 @@ namespace otswap {
     /// Sky coordinates of each tracer's mean Lagrangian position, as toSky
     /// computes them from lagrangian with the reconstruction's distance
     /// table: right ascension in [0, 2 pi), declination, redshift; radians.
-    /// Flat, [object][3]; size 3 * nObjects in a lightcone result with a
-    /// distance table or a profile in distance, empty otherwise (a box
-    /// result included). Recomputed with lagrangian.
+    /// Flat, [object][3]; size 3 * nObjects in a LightconeCartesian result,
+    /// and in a LightconeSky result with a distance table or a profile in
+    /// distance; empty otherwise (a box result included). Recomputed with
+    /// lagrangian.
     ///
     /// NaN rows where lagrangian is NaN: the tracers flagged in
     /// outsideRedshiftCut, outsideDistanceCut or outsideMask and those with no valid
