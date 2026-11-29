@@ -176,12 +176,12 @@ def main():
     # with 17 significant digits in ASCII, in binary in FITS, as here, which
     # is smaller and faster to read. read_displacement_complete rebuilds the
     # Result, every double identical, the means recomputed from the
-    # realizations; angle_unit is required, and applies to lightcone files
+    # realizations; angle_unit is for lightcone files only
     otswap.io.write_displacement_complete(output / "displacement_complete_box.fits", result)
 
     print("Written: output/displacement_complete_box.fits")
 
-    read_back = otswap.io.read_displacement_complete(output / "displacement_complete_box.fits", angle_unit="deg")
+    read_back = otswap.io.read_displacement_complete(output / "displacement_complete_box.fits")
 
     identical = (np.array_equal(read_back.displacement, result.displacement)
                  and np.array_equal(read_back.valid, result.valid)

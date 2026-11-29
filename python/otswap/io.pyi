@@ -514,7 +514,7 @@ def write_displacement_complete(
     """
 
 
-def read_displacement_complete(file: Path, *, angle_unit: AngleUnit) -> Result:
+def read_displacement_complete(file: Path, *, angle_unit: Optional[AngleUnit] = None) -> Result:
     """Read a file written by ``write_displacement_complete`` back into a
     ``Result``, its sky arrays in ``angle_unit``.
 
@@ -534,9 +534,10 @@ def read_displacement_complete(file: Path, *, angle_unit: AngleUnit) -> Result:
     ----------
     file : str or os.PathLike
         A complete displacement file; its extension sets the format.
-    angle_unit : {"deg", "rad"}
-        The unit of the sky arrays of the result; required, and without
-        effect for a box file.
+    angle_unit : {"deg", "rad"}, optional
+        The unit of the sky arrays of the result. Required for a lightcone
+        file (``lightcone_sky`` or ``lightcone_cartesian``); a box file has
+        no angles and refuses it.
 
     Returns
     -------
@@ -546,7 +547,8 @@ def read_displacement_complete(file: Path, *, angle_unit: AngleUnit) -> Result:
     Raises
     ------
     Error
-        If the file cannot be read; if its PRODUCT is not that of
+        If ``angle_unit`` is given for a box file, or missing for a
+        lightcone file; if the file cannot be read; if its PRODUCT is not that of
         ``write_displacement_complete``; if a keyword or a column its layout
         requires is missing or malformed; if the rows are not NOBJECTS x
         NREC, ordered in blocks of realization 0, 1, and so on; if a flag or
@@ -580,7 +582,7 @@ def read_displacement_complete(file: Path, *, angle_unit: AngleUnit) -> Result:
     """
 
 
-def read_displacement_mean(file: Path, *, angle_unit: AngleUnit) -> Result:
+def read_displacement_mean(file: Path, *, angle_unit: Optional[AngleUnit] = None) -> Result:
     """Read a file written by ``write_displacement_mean`` into a ``Result``
     holding the mean as its only realization, its sky arrays in
     ``angle_unit``.
@@ -614,9 +616,10 @@ def read_displacement_mean(file: Path, *, angle_unit: AngleUnit) -> Result:
     ----------
     file : str or os.PathLike
         A mean displacement file; its extension sets the format.
-    angle_unit : {"deg", "rad"}
-        The unit of the sky arrays of the result; required, and without
-        effect for a box file.
+    angle_unit : {"deg", "rad"}, optional
+        The unit of the sky arrays of the result. Required for a lightcone
+        file (``lightcone_sky`` or ``lightcone_cartesian``); a box file has
+        no angles and refuses it.
 
     Returns
     -------
@@ -626,7 +629,8 @@ def read_displacement_mean(file: Path, *, angle_unit: AngleUnit) -> Result:
     Raises
     ------
     Error
-        If the file cannot be read; if its PRODUCT is not that of
+        If ``angle_unit`` is given for a box file, or missing for a
+        lightcone file; if the file cannot be read; if its PRODUCT is not that of
         ``write_displacement_mean``; if a keyword is malformed or a required
         column is missing; if it does not hold NOBJECTS rows; if a flag is
         neither 0 nor 1, a count of valid realizations lies outside [0,

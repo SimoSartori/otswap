@@ -225,6 +225,22 @@ namespace {
     throw otswap::Error("angle_unit must be \"deg\" or \"rad\"; got " + repr_of(unit));
   }
 
+  /// The unit for the sky arrays of a result read from a file: a box has no
+  /// angles and takes none; a lightcone requires one.
+  bool reader_degrees (nb::handle unit, otswap::Geometry geometry, const std::string& path)
+  {
+    const bool given = !unit.is_none();
+    if (geometry == otswap::Geometry::Box) {
+      if (given)
+        throw otswap::Error(path + " holds a box result, which has no angles; give no angle_unit");
+      return true;
+    }
+    if (!given)
+      throw otswap::Error(path + " holds a " + otswap::internal::geometry_name(geometry) +
+                          " result; give angle_unit, \"deg\" or \"rad\"");
+    return in_degrees(unit);
+  }
+
   /// Right ascension and declination of a flat sky array, from degrees to
   /// radians; redshifts are left alone. A finite declination outside
   /// [-90, 90] is refused first, in degrees; 90 degrees converts to the
@@ -2255,29 +2271,29 @@ NB_MODULE(_otswap, m)
   io.def("read_displacement_complete",
       [] (nb::handle file, nb::handle angleUnit) {
         const std::string path = to_path(file, "file");
-        const bool degrees = in_degrees(angleUnit);
         otswap::Result result;
         {
           nb::gil_scoped_release released;
           result = otswap::io::readDisplacementComplete(path);
         }
+        const bool degrees = reader_degrees(angleUnit, result.geometry, path);
         return result_object(std::move(result), degrees);
       },
-      "file"_a.none(), nb::kw_only(), "angle_unit"_a.none(),
+      "file"_a.none(), nb::kw_only(), "angle_unit"_a.none() = nb::none(),
       "Read a file written by write_displacement_complete back into a Result.");
 
   io.def("read_displacement_mean",
       [] (nb::handle file, nb::handle angleUnit) {
         const std::string path = to_path(file, "file");
-        const bool degrees = in_degrees(angleUnit);
         otswap::Result result;
         {
           nb::gil_scoped_release released;
           result = otswap::io::readDisplacementMean(path);
         }
+        const bool degrees = reader_degrees(angleUnit, result.geometry, path);
         return result_object(std::move(result), degrees);
       },
-      "file"_a.none(), nb::kw_only(), "angle_unit"_a.none(),
+      "file"_a.none(), nb::kw_only(), "angle_unit"_a.none() = nb::none(),
       "Read a file written by write_displacement_mean into a Result holding the mean as its one "
       "realization.");
 
