@@ -222,17 +222,21 @@ add_library(otswap::otswap ALIAS otswap)
 
 set_target_properties(otswap PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# otswap/Version.h, with OTSWAP_VERSION and its parts, comes from the project
+# version above, the one place the version is written. It is generated into
+# the build tree, so it never goes stale in the source tree.
+set(OTSWAP_GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
+configure_file(cmake/Version.h.in ${OTSWAP_GENERATED_DIR}/otswap/Version.h @ONLY)
+
 target_include_directories(otswap
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<BUILD_INTERFACE:${OTSWAP_GENERATED_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 target_compile_features(otswap PUBLIC cxx_std_17)
-
-# The version the writers record in the files they write.
-target_compile_definitions(otswap PRIVATE OTSWAP_VERSION="${PROJECT_VERSION}")
 
 # meshsearch is public: the documented meshsearch::Error can reach callers.
 # OpenMP is private: neither public header needs it, and a consumer of the
@@ -261,7 +265,6 @@ endif()
 if (OTSWAP_BUILD_EXECUTABLE)
   add_executable(otswap_app app/otswap.cpp)
   set_target_properties(otswap_app PROPERTIES OUTPUT_NAME otswap)
-  target_compile_definitions(otswap_app PRIVATE OTSWAP_VERSION="${PROJECT_VERSION}")
   target_link_libraries(otswap_app PRIVATE otswap)
   target_include_directories(otswap_app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
   if (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
@@ -443,6 +446,8 @@ if (OTSWAP_INSTALL)
   install(TARGETS otswap EXPORT otswapTargets
           ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
   install(DIRECTORY include/otswap DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+  install(FILES ${OTSWAP_GENERATED_DIR}/otswap/Version.h
+          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/otswap)
 
   # Not exported: a program to run, not a target to link.
   if (OTSWAP_BUILD_EXECUTABLE)

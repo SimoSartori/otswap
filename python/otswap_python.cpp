@@ -75,6 +75,7 @@
 #include <nanobind/stl/pair.h>
 
 #include "otswap/OT.h"
+#include "otswap/Version.h"
 
 #include "internal.h"
 
@@ -962,6 +963,7 @@ namespace {
 NB_MODULE(_otswap, m)
 {
   m.doc() = "Compiled part of the otswap package; import otswap instead.";
+  m.attr("__version__") = OTSWAP_VERSION;
 
   nb::exception<otswap::Error> error(m, "Error", PyExc_RuntimeError);
   error.attr("__doc__") = "Raised by every otswap function on invalid input or failure.";

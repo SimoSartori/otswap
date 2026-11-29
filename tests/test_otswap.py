@@ -204,7 +204,7 @@ def pool_index(points, pool, atol=1e-9):
 
 def test_exports():
     assert sorted(otswap.__all__) == sorted([
-        "AngleUnit", "BiasTable", "BoxLimits", "Config", "CorrectionConfig", "CorrectionStatus", "DistanceCut", "DistanceTable",
+        "__version__", "AngleUnit", "BiasTable", "BoxLimits", "Config", "CorrectionConfig", "CorrectionStatus", "DistanceCut", "DistanceTable",
         "Error", "ExtrapolationWarning", "Mask", "MpsProfile", "NeighbourAverage", "RealSpaceCatalog",
         "RedshiftCut", "Result", "SelectionCounts",
         "axis_projection", "measure_mps_profile", "measure_mps_profile_cartesian", "neighbour_average", "openmp_root", "point_to_sky", "radial_projection",
@@ -216,6 +216,16 @@ def test_exports():
         assert hasattr(otswap, name)
     assert otswap.AngleUnit.__args__ == ("deg", "rad")
     assert otswap.Verbosity.__args__ == ("silent", "normal", "detailed")
+
+
+def test_version_is_the_one_cmake_generates():
+    from pathlib import Path
+    assert isinstance(otswap.__version__, str)
+    cmake = Path(__file__).resolve().parent.parent / "CMakeLists.txt"
+    if not cmake.exists():
+        pytest.skip("run from outside the source tree")
+    declared = re.search(r"project\(otswap VERSION ([0-9.]+)", cmake.read_text()).group(1)
+    assert otswap.__version__ == declared
 
 
 def test_error_is_a_runtime_error():

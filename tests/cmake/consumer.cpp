@@ -8,10 +8,12 @@
 
 #include <cmath>
 #include <cstdio>
+#include <string>
 #include <vector>
 
 #include "otswap/Maths.h"
 #include "otswap/OT.h"
+#include "otswap/Version.h"
 
 int main ()
 {
@@ -22,6 +24,10 @@ int main ()
       ++failures;
     }
   };
+
+  check(std::string(OTSWAP_VERSION).size() >= 5 && OTSWAP_VERSION_MAJOR >= 0 &&
+        OTSWAP_VERSION_MINOR >= 0 && OTSWAP_VERSION_PATCH >= 0,
+        "otswap/Version.h gives the version");
 
   // NSIDE 1, RING: pixels 1 and 7 unobserved.
   const std::vector<double> values = {1., 0., 1., 1., 1., 1., 1., 0., 1., 1., 1., 1.};

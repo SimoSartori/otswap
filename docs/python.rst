@@ -9,6 +9,11 @@ explains how they work together.
 otswap
 ------
 
+Version
+~~~~~~~
+
+.. autoapidata:: otswap.__version__
+
 Errors
 ~~~~~~
 

@@ -48,6 +48,8 @@
 #include <utility>
 #include <vector>
 
+#include "otswap/Version.h"
+
 #include "internal.h"
 
 namespace {

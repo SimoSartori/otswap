@@ -57,6 +57,7 @@ from ._otswap import (
     RedshiftCut,
     Result,
     SelectionCounts,
+    __version__,
     axis_projection,
     measure_mps_profile,
     measure_mps_profile_cartesian,
@@ -114,6 +115,7 @@ def openmp_root():
 
 
 __all__ = [
+    "__version__",
     "AngleUnit",
     "BiasTable",
     "BoxLimits",

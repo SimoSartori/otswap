@@ -126,6 +126,12 @@ catalogue, when one corrected position falls outside the distance table.
 | `lightconeTables` of `writeDisplacementMean`, `writeDisplacementComplete` | `lightcone_tables` | keyword-only |
 | `io::DisplacementGroup`, `io::CatalogGroup` | strings | `TracerSky` is `"tracer_sky"` |
 
+## Version
+
+| C++ | Python | Notes |
+|---|---|---|
+| `OTSWAP_VERSION` in `otswap/Version.h` | `__version__` | the version built, a string such as `"0.5.0"`; C++ also has `OTSWAP_VERSION_MAJOR`, `_MINOR`, `_PATCH` |
+
 ## OpenMP runtime
 
 | C++ | Python | Notes |
