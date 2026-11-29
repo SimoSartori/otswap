@@ -8,6 +8,10 @@
   with the headers: `OTSWAP_VERSION` and `OTSWAP_VERSION_MAJOR`, `_MINOR`,
   `_PATCH`; and Python `otswap.__version__`, the same string. Both are new
   public forms.
+- `Result.from_arrays(geometry="lightcone_cartesian", angle_unit=...)` builds a
+  Cartesian lightcone result without `tracers_sky`, which it computes from
+  `tracers` as `reconstruct_lightcone_cartesian` does (the redshift from
+  `distances` when given, NaN otherwise); `distances` is optional.
 
 ### Changed
 
@@ -25,18 +29,17 @@
   `"lightcone_sky"` or `"lightcone_cartesian"`, no longer `"lightcone"`.
 - **Breaking (files):** the `GEOMETRY` keyword holds `box`, `lightcone_sky` or
   `lightcone_cartesian`; files with `lightcone` are read as `lightcone_sky`.
-  Columns and other keywords are unchanged.
+  Columns and other keywords are unchanged. A lightcone file of 0.4 or
+  earlier, sky or Cartesian, reads as `lightcone_sky`. The executable's
+  `geometry` key still takes `box` or `lightcone`; its files record
+  `lightcone_sky` or `lightcone_cartesian` according to `lightcone_input`.
 - **Breaking (Python):** `io.read_displacement_complete` and
   `io.read_displacement_mean` take `angle_unit` only for a lightcone file: a box
   file read with `angle_unit` raises `otswap.Error`, and a lightcone file
   without it raises too.
 - **Breaking (Python):** `Result.from_arrays` takes a required keyword
   `geometry=`, `"box"`, `"lightcone_sky"` or `"lightcone_cartesian"`, and no
-  longer infers it from `tracers_sky`; every call must add it.
-- `Result.from_arrays(geometry="lightcone_cartesian", angle_unit=...)` builds a
-  Cartesian lightcone result without `tracers_sky`, which it computes from
-  `tracers` as `reconstruct_lightcone_cartesian` does (the redshift from
-  `distances` when given, NaN otherwise); `distances` is optional. A box
+  longer infers it from `tracers_sky`; every call must add it. A box
   `geometry` refuses `tracers_sky`, `angle_unit` and `distances`; a lightcone
   one refuses `outside_box`, `periodic` and `box`.
 - A Cartesian lightcone result without a distance table or profile now has
@@ -53,6 +56,9 @@
 - The subproject consumer test also checks that otswap's `test_parameter_file`
   and `test_periodic`, and meshsearch 1.0's tests, examples and Python module,
   are not built.
+- Continuous integration checks that the configuration with the CMake package
+  of meshsearch's wheel and `OTSWAP_INSTALL=ON` fails with otswap's message,
+  and configures with `OFF`.
 
 ## 0.4.0 — 2026-11-26
 

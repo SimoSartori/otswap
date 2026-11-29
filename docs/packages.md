@@ -31,7 +31,8 @@ Building otswap with install rules (`OTSWAP_INSTALL=ON`, the default outside
 wheel builds) against the CMake package of meshsearch's Python wheel is
 refused at configure time: that package defines meshsearch inside the project,
 and otswap's install cannot export it. Point `meshsearch_DIR` to a CMake
-installation of meshsearch, or set `OTSWAP_INSTALL=OFF`.
+installation of meshsearch, remove the wheel's package from the search path so
+that otswap fetches v1.0.0, or set `OTSWAP_INSTALL=OFF`.
 
 The version given to `find_package` accepts the patch releases of that minor
 version only: 0.4 accepts 0.4.x. The public structs (`Config`, `Result`,
@@ -63,7 +64,9 @@ nanobind_add_module(my_module NB_STATIC my_module.cpp)
 target_link_libraries(my_module PRIVATE otswap::otswap)
 ```
 
-At run time the module uses the otswap wheel of the same minor version.
+At run time the module uses the otswap wheel of the same minor version; it
+can compare `OTSWAP_VERSION_MAJOR`/`_MINOR`, from `otswap/Version.h`, with
+`otswap.__version__` at import.
 
 - **The same nanobind.** Both modules are built with nanobind 3.1.0 and the
   same nanobind ABI (the same compiler family and C++ standard library), and

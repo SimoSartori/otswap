@@ -84,8 +84,9 @@
  *  units". Each column has a description and, where it has one, a unit.
  *  Every header carries PRODUCT, what the file holds, and OTSWAPV, the
  *  library version; those of a Result or a RealSpaceCatalog also carry
- *  GEOMETRY, box, lightcone_sky or lightcone_cartesian (a file with
- *  lightcone is read as lightcone_sky), and NOBJECTS; then those of the product,
+ *  GEOMETRY, box, lightcone_sky or lightcone_cartesian (a file of otswap
+ *  0.4 or earlier, which writes lightcone for both, is read as
+ *  lightcone_sky), and NOBJECTS; then those of the product,
  *  listed with each writer.
  */
 
@@ -436,8 +437,8 @@ namespace otswap {
       Displacement,       ///< displX, displY, displZ: Result::meanDisplacement
       ValidRealizations,  ///< nValidRec (J): Result::validRealizations
       Selection,          ///< outsideRedshiftCut, outsideMask (J, 0 or 1), and outsideDistanceCut for every
-                          ///< result of a Cartesian overload (its profile in distance), with or without a cut,
-                          ///< or one that flags a tracer in it; lightcone only
+                          ///< LightconeCartesian result, with or without a cut, or one that flags a tracer
+                          ///< in it; lightcone only
       OutsideBox          ///< outsideBox (J, 0 or 1): Result::outsideBox; box only, all 0 in a periodic box
     };
 
@@ -564,9 +565,9 @@ namespace otswap {
      *  into [0, 360)); tracX..tracZ (Result::tracers); displX..displZ
      *  (Result::displacement); valid (J); outsideRedshiftCut, outsideMask,
      *  outsideBox (J, 0 or 1, in both geometries); outsideDistanceCut (J, 0
-     *  or 1) last, for every result of a Cartesian overload (its mpsProfile
-     *  in distance), with or without a cut, or one that flags a tracer in
-     *  outsideDistanceCut, and absent otherwise. The
+     *  or 1) last, for every LightconeCartesian result, with or without a
+     *  cut, or one that flags a tracer in outsideDistanceCut, and absent
+     *  otherwise. The
      *  columns of the tracer, id and flags are repeated in every
      *  realization.
      *
