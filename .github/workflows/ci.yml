@@ -232,12 +232,12 @@ jobs:
             exit 1
           fi
 
-      # An installed meshsearch of the same minor version is used, not fetched.
+      # An installed meshsearch of the same major version is used, not fetched.
       - name: Build against an installed meshsearch
         run: |
           cmake -S . -B build-found -DOTSWAP_BUILD_TESTS=OFF -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/moved" \
             | tee found.log
-          grep -q "otswap: using meshsearch 0.3" found.log
+          grep -q "otswap: using meshsearch 1\." found.log
           test ! -d build-found/_deps/meshsearch-src
           cmake --build build-found --parallel
 

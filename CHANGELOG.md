@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Breaking (CMake):** requires meshsearch 1.0.0 or a later 1.x, was 0.3.0 or a
+  later 0.3.x; v1.0.0 is fetched when none is installed.
+
+### Build and documentation
+
+- `meshsearch >= 1.0, < 2` is a build requirement of the Python package, so a
+  build from the sdist takes meshsearch from its wheel and fetches nothing.
+  It is not a runtime dependency. meshsearch's wheel needs NumPy, so the
+  build environment installs it too.
+- The subproject consumer test also checks that otswap's `test_parameter_file`
+  and `test_periodic`, and meshsearch 1.0's tests, examples and Python module,
+  are not built.
+
 ## 0.4.0 — 2026-11-26
 
 Changes marked **Breaking** require changes to code or builds that worked
