@@ -27,6 +27,12 @@ CMake or an environment variable, the package takes Homebrew's libomp
 `/usr/local/opt/libomp`; without either, `find_package(otswap)` fails on
 OpenMP.
 
+Building otswap with install rules (`OTSWAP_INSTALL=ON`, the default outside
+wheel builds) against the CMake package of meshsearch's Python wheel is
+refused at configure time: that package defines meshsearch inside the project,
+and otswap's install cannot export it. Point `meshsearch_DIR` to a CMake
+installation of meshsearch, or set `OTSWAP_INSTALL=OFF`.
+
 The version given to `find_package` accepts the patch releases of that minor
 version only: 0.4 accepts 0.4.x. The public structs (`Config`, `Result`,
 `RealSpaceCatalog` and the others) keep their layout across them; code

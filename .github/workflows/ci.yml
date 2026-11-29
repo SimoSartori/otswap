@@ -241,6 +241,19 @@ jobs:
           test ! -d build-found/_deps/meshsearch-src
           cmake --build build-found --parallel
 
+      # A meshsearch built in the project (the CMake package of its Python
+      # wheel) cannot be installed with otswap: refused unless OTSWAP_INSTALL=OFF.
+      - name: Refuse a meshsearch that cannot be installed
+        run: |
+          if cmake -S . -B build-pip-ms -DOTSWAP_BUILD_TESTS=OFF -DOTSWAP_INSTALL=ON \
+               -Dmeshsearch_DIR="$GITHUB_WORKSPACE/tests/cmake/pip_meshsearch" > pip-ms.log 2>&1; then
+            echo "the configuration should have failed"
+            exit 1
+          fi
+          grep -q "cannot be installed with otswap" pip-ms.log
+          cmake -S . -B build-pip-ms-off -DOTSWAP_BUILD_TESTS=OFF -DOTSWAP_INSTALL=OFF \
+            -Dmeshsearch_DIR="$GITHUB_WORKSPACE/tests/cmake/pip_meshsearch"
+
   python:
     name: python ${{ matrix.python }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}

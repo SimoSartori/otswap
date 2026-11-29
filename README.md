@@ -57,6 +57,9 @@ Needs CMake 3.16 or later, GCC or Clang (C, and C++17) and cfitsio; OpenMP
 when found. meshsearch 1.0 or a later 1.x is used when installed, and
 1.0.0 is fetched from GitHub otherwise. A pip build takes meshsearch from its
 build requirements and fetches nothing.
+The meshsearch CMake package of meshsearch's Python wheel cannot be installed
+with otswap: configuring with it and the install rules fails with a message;
+point `meshsearch_DIR` to a CMake installation, or set `OTSWAP_INSTALL=OFF`.
 
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
