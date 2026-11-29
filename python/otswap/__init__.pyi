@@ -54,6 +54,10 @@ from typing_extensions import TypeAlias
 
 from . import io as io
 
+__version__: str
+"""The version of the library the module was built from, a string such as
+``"0.5.0"``; the same as ``OTSWAP_VERSION`` in C++."""
+
 AngleUnit: TypeAlias = Literal["deg", "rad"]
 
 Verbosity: TypeAlias = Literal["silent", "normal", "detailed"]

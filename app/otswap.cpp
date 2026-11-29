@@ -50,6 +50,7 @@
 #include "otswap/OT.h"
 #include "otswap/ParameterFile.h"
 #include "otswap/RSD.h"
+#include "otswap/Version.h"
 #include "otswap/io.h"
 
 #include "internal.h"
