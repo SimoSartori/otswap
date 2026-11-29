@@ -72,13 +72,13 @@ endif()
 # ---------------------------------------------------------------------------
 # meshsearch
 #
-# An installed meshsearch 0.3 or a later 0.3.x is used when found;
+# An installed meshsearch 1.0 or a later 1.x is used when found;
 # otherwise the pinned tag is fetched and built from source. A parent
 # project that already defines meshsearch::meshsearch provides its own.
 # ---------------------------------------------------------------------------
 
-set(OTSWAP_MESHSEARCH_VERSION 0.3)
-set(OTSWAP_MESHSEARCH_TAG "v0.3.0" CACHE STRING
+set(OTSWAP_MESHSEARCH_VERSION 1.0)
+set(OTSWAP_MESHSEARCH_TAG "v1.0.0" CACHE STRING
     "meshsearch tag to fetch when no installed meshsearch is found")
 set(OTSWAP_MESHSEARCH_REPOSITORY "https://github.com/SimoSartori/meshsearch.git"
     CACHE STRING "meshsearch repository to fetch from; may be a local path")
@@ -415,7 +415,7 @@ endif()
 #
 # find_package(otswap 0.4 CONFIG) then otswap::otswap. The archive holds
 # fdlibm's objects; its other dependencies are found again on the consumer's
-# machine by otswapConfig.cmake: meshsearch 0.3 or a later 0.3.x,
+# machine by otswapConfig.cmake: meshsearch 1.0 or a later 1.x,
 # cfitsio through the FindCFITSIO.cmake installed beside it, and OpenMP when
 # otswap was built with it.
 # ---------------------------------------------------------------------------
