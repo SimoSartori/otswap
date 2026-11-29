@@ -237,7 +237,7 @@ jobs:
         run: |
           cmake -S . -B build-found -DOTSWAP_BUILD_TESTS=OFF -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/moved" \
             | tee found.log
-          grep -q "otswap: using meshsearch 1\." found.log
+          tr '\n' ' ' < found.log | tr -s ' ' | grep -q "otswap: using meshsearch 1\."
           test ! -d build-found/_deps/meshsearch-src
           cmake --build build-found --parallel
 
@@ -250,7 +250,8 @@ jobs:
             echo "the configuration should have failed"
             exit 1
           fi
-          grep -q "cannot be installed with otswap" pip-ms.log
+          # CMake wraps its error messages: join the lines before matching.
+          tr '\n' ' ' < pip-ms.log | tr -s ' ' | grep -q "and cannot be installed with otswap\. Point meshsearch_DIR"
           cmake -S . -B build-pip-ms-off -DOTSWAP_BUILD_TESTS=OFF -DOTSWAP_INSTALL=OFF \
             -Dmeshsearch_DIR="$GITHUB_WORKSPACE/tests/cmake/pip_meshsearch"
 
