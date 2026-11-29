@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-11-29
+
+Changes marked **Breaking** require changes to code or builds that worked
+with 0.4.
 
 ### Added
 
@@ -17,6 +20,9 @@
 
 - **Breaking (CMake):** requires meshsearch 1.0.0 or a later 1.x, was 0.3.0 or a
   later 0.3.x; v1.0.0 is fetched when none is installed.
+- **Breaking (CMake):** the CMake package answers requests for 0.5
+  (`find_package(otswap 0.5 CONFIG)`); a request for 0.4,
+  `find_package(otswap 0.4 CONFIG)`, does not find 0.5.0.
 - The configuration fails, with otswap's own message, when the meshsearch found
   is the CMake package of meshsearch's Python wheel (a target built in the
   project) and `OTSWAP_INSTALL` is ON, as the install could not export it.
