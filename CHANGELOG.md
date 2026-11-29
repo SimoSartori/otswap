@@ -6,6 +6,10 @@
 
 - **Breaking (CMake):** requires meshsearch 1.0.0 or a later 1.x, was 0.3.0 or a
   later 0.3.x; v1.0.0 is fetched when none is installed.
+- The configuration fails, with otswap's own message, when the meshsearch found
+  is the CMake package of meshsearch's Python wheel (a target built in the
+  project) and `OTSWAP_INSTALL` is ON, as the install could not export it.
+  `OTSWAP_INSTALL=OFF` and wheel builds are unaffected.
 
 ### Build and documentation
 

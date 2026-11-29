@@ -90,6 +90,21 @@ endif()
 if (TARGET meshsearch::meshsearch)
   if (meshsearch_FOUND)
     message(STATUS "otswap: using meshsearch ${meshsearch_VERSION} from ${meshsearch_DIR}")
+    # The CMake package of meshsearch's Python wheel defines a target built in
+    # the consuming project, which cannot be exported by otswap's install.
+    get_target_property(_otswap_ms_target meshsearch::meshsearch ALIASED_TARGET)
+    if (NOT _otswap_ms_target)
+      set(_otswap_ms_target meshsearch::meshsearch)
+    endif()
+    get_target_property(_otswap_ms_imported ${_otswap_ms_target} IMPORTED)
+    if (OTSWAP_INSTALL AND NOT _otswap_ms_imported)
+      message(FATAL_ERROR
+        "otswap: the meshsearch ${meshsearch_VERSION} found in ${meshsearch_DIR} "
+        "is built in this project (the CMake package of meshsearch's Python "
+        "wheel) and cannot be installed with otswap. Point meshsearch_DIR to a "
+        "CMake installation of meshsearch, or remove it from the search path so "
+        "that otswap fetches ${OTSWAP_MESHSEARCH_TAG}, or set OTSWAP_INSTALL=OFF.")
+    endif()
   else()
     message(STATUS "otswap: using the parent project's meshsearch::meshsearch")
   endif()
