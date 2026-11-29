@@ -12,7 +12,7 @@ An installed otswap is found with `find_package`, and one built as part of
 the project, with `add_subdirectory` or FetchContent, gives the same target:
 
 ```cmake
-find_package(otswap 0.4 CONFIG REQUIRED)
+find_package(otswap 0.5 CONFIG REQUIRED)
 target_link_libraries(your_target PRIVATE otswap::otswap)
 ```
 
@@ -35,7 +35,7 @@ installation of meshsearch, remove the wheel's package from the search path so
 that otswap fetches v1.0.0, or set `OTSWAP_INSTALL=OFF`.
 
 The version given to `find_package` accepts the patch releases of that minor
-version only: 0.4 accepts 0.4.x. The public structs (`Config`, `Result`,
+version only: 0.5 accepts 0.5.x. The public structs (`Config`, `Result`,
 `RealSpaceCatalog` and the others) keep their layout across them; code
 compiled against the headers of another minor version must be rebuilt.
 
@@ -55,7 +55,7 @@ it from source: the wheel holds no otswap header, library or CMake file. With
 CMake, nanobind found as otswap's own bindings find it:
 
 ```cmake
-find_package(otswap 0.4 CONFIG REQUIRED)
+find_package(otswap 0.5 CONFIG REQUIRED)
 find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
 execute_process(COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
   OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE nanobind_ROOT)
@@ -78,7 +78,7 @@ can compare `OTSWAP_VERSION_MAJOR`/`_MINOR`, from `otswap/Version.h`, with
 - **The same minor version.** The headers the module is built against and
   the otswap it runs with share the layouts of the structs, which hold
   across the patch releases of a minor version only (see the C++ section): a
-  module built against the headers of 0.3 must be rebuilt for 0.4.
+  module built against the headers of 0.4 must be rebuilt for 0.5.
 - **The log stream.** A `Config` or `CorrectionConfig` received from Python
   holds `log = &std::clog`; the other module sets it before using it.
 - **Angles.** A `Result` or `RealSpaceCatalog` made by the other module is
@@ -124,7 +124,7 @@ A package built with CMake links the same file as follows.
 
 1. It requires otswap at build time as well as at run time, in the same
    minor version, so that the directory is there when CMake runs:
-   `otswap >= 0.4, < 0.5` in `build-system.requires` and in `dependencies`.
+   `otswap >= 0.5, < 0.6` in `build-system.requires` and in `dependencies`.
 2. Before `find_package(OpenMP)`, it takes `OpenMP_ROOT` from otswap
    whenever otswap gives one, in a wheel build and in a build from source
    alike. `Python_EXECUTABLE` is set by scikit-build-core, and otherwise by
