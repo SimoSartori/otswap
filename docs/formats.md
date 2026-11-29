@@ -137,9 +137,10 @@ for a lightcone file, refused for a box file, which has no angles.
 A periodic box and a lightcone given in Cartesian coordinates are written in
 the same files, with what tells them apart: the keyword `PERIODIC` and the
 counts of wrapped objects, each when not 0, for the former; for the latter,
-the distance cut, the column `outsideDistanceCut`, written for every
-Cartesian result (the column `outsideRedshiftCut` is then all 0), and a
-profile in distance. A Cartesian result reconstructed without a distance table
+the keyword `GEOMETRY` (`lightcone_cartesian`), the distance cut, the column
+`outsideDistanceCut`, written for every Cartesian result (the column
+`outsideRedshiftCut` is then all 0), and, when the result has one, a profile
+in distance. A Cartesian result reconstructed without a distance table
 has NaN in its redshift columns and no distance table part. Each writer below
 lists what it writes.
 

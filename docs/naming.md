@@ -80,7 +80,7 @@ catalogue, when one corrected position falls outside the distance table.
 | `Result::nRealizationsMean` | `Result.n_realizations_mean` | read-only in Python; set by `readDisplacementMean` |
 | `Result::ids`, empty without IDs | `Result.ids`, 0..n_objects-1 without IDs | settable in Python, checked on assignment; a new copy on each access |
 | `Result::config` | `Result.config` | a copy; `seed` is the one used |
-| `Result::distances` | `Result.distances` | a copy; None in a box |
+| `Result::distances` | `Result.distances` | a copy; None in a box, and in a Cartesian lightcone without a distance table |
 | — | `Result.angle_unit` | the unit of `tracers_sky` and `lagrangian_sky`; `"rad"` for a result made by another module |
 | — | `Result.from_arrays` | a result from arrays read back from a file; `geometry=` (`"box"`, `"lightcone_sky"`, `"lightcone_cartesian"`) is required |
 | `Result::mps`, NaN in a lightcone | `Result.mps`, None in a lightcone | |
